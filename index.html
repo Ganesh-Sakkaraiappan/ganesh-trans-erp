@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ganesh Trans — Transport ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --ink:#0D1F3C; --ink2:#16315C; --canvas:#F4F6F9; --card:#FFFFFF; --border:#DFE5EE;
+  --text:#101828; --muted:#667085; --accent:#F26B1D; --accent-soft:#FFF0E6;
+  --ok:#1E8E5A; --warn:#D98A00; --bad:#D93829; --radius:12px;
+}
+html[data-theme="dark"]{
+  --canvas:#08101C; --card:#0F1A2E; --border:#223452; --text:#E7EEF8; --muted:#95A6BF; --accent-soft:#352116;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:Inter,sans-serif; background:var(--canvas); color:var(--text); font-size:13.5px;}
+h1,h2,h3,h4{font-family:Sora,sans-serif; letter-spacing:-0.01em;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button,input,select{font-family:Inter,sans-serif;}
+
+.gt-logo{display:inline-flex; align-items:center; gap:10px; font-family:Sora,sans-serif; font-weight:800; letter-spacing:.02em;}
+.gt-logo svg{width:38px; height:38px; flex-shrink:0;}
+
+/* Login split matching your preferred layout */
+.login-wrap{min-height:100vh; display:flex;}
+.login-left{flex:1.1; background:linear-gradient(155deg,#091426 0%,#0E2447 58%,#1A3866 100%); color:#EEF4FC; padding:44px; display:flex; flex-direction:column; justify-content:space-between;}
+.login-left h1{font-size:32px; line-height:1.18; max-width:480px; margin-bottom:12px;}
+.login-left p{color:#B7C7DE; max-width:430px; line-height:1.6;}
+.login-pills{display:flex; gap:10px; flex-wrap:wrap;}
+.login-pills span{border:1px solid rgba(255,255,255,.18); padding:6px 12px; border-radius:999px; font-size:12px; color:#DCE7F5;}
+.login-right{flex:.85; display:grid; place-items:center; padding:28px; background:var(--canvas);}
+.card{width:100%; max-width:400px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:28px;}
+.field{margin-bottom:13px;}
+.field label{display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px;}
+.field input,.field select{width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:8px; background:var(--canvas); color:var(--text);}
+.btn{padding:8px 13px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); font-weight:600; cursor:pointer; font-size:12.5px;}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn.navy{background:var(--ink); border-color:var(--ink); color:#fff;}
+.btn.danger{background:var(--bad); border-color:var(--bad); color:#fff;}
+.btn.sm{padding:5px 9px; font-size:11.5px;}
+
+/* Shell */
+.shell{display:none; min-height:100vh;}
+.shell.active{display:flex;}
+aside{width:236px; background:var(--ink); color:#DCE5F2; padding:14px 10px; display:flex; flex-direction:column; gap:2px; flex-shrink:0; position:sticky; top:0; height:100vh; overflow-y:auto;}
+.nav-sec{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#7E93B3; padding:12px 10px 4px;}
+.nav-btn{width:100%; text-align:left; padding:8px 11px; border:0; border-radius:8px; background:transparent; color:#C2D0E4; font-weight:500; cursor:pointer; font-size:12.8px;}
+.nav-btn.active,.nav-btn:hover{background:rgba(242,107,29,.2); color:#fff;}
+.main{flex:1; min-width:0; display:flex; flex-direction:column;}
+.topbar{height:58px; background:var(--card); border-bottom:1px solid var(--border); padding:0 18px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:10;}
+.content{padding:20px; max-width:1400px; width:100%;}
+.head{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;}
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px;}
+.kpi{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:13px 14px;}
+.kpi small{font-size:10.5px; text-transform:uppercase; color:var(--muted); font-weight:700;}
+.kpi b{display:block; font-family:Sora,sans-serif; font-size:20px; margin-top:4px;}
+.panel{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:16px;}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px;}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%; border-collapse:collapse; font-size:12.5px;}
+th,td{padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap;}
+th{font-size:10.8px; text-transform:uppercase; color:var(--muted);}
+.empty{text-align:center; padding:26px; color:var(--muted);}
+.pill{padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:var(--accent-soft); color:var(--accent);}
+.pill.ok{background:rgba(30,142,90,.15); color:var(--ok);}
+.pill.bad{background:rgba(217,56,41,.15); color:var(--bad);}
+.modal-bg{position:fixed; inset:0; background:rgba(6,12,22,.6); display:none; place-items:center; z-index:80; padding:16px;}
+.modal-bg.open{display:grid;}
+.modal{background:var(--card); border:1px solid var(--border); border-radius:14px; width:100%; max-width:540px; max-height:88vh; overflow-y:auto; padding:20px;}
+.fgrid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.fgrid .full{grid-column:1/-1;}
+.toast{position:fixed; right:16px; bottom:16px; background:var(--ink); color:#fff; padding:10px 14px; border-radius:8px; font-size:12.5px; z-index:120;}
+@media(max-width:900px){.login-wrap{flex-direction:column;} aside{display:none;} .fgrid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="login-wrap" id="auth-screen">
+  <div class="login-left">
+    <div id="login-brand"></div>
+    <div>
+      <h1>Fleet, loads, fuel, billing and drivers in one console.</h1>
+      <p>Built for Ganesh Trans with zero sample records—start fresh, add your team, and keep your configuration saved permanently.</p>
+    </div>
+    <div class="login-pills">
+      <span>GST Billing</span><span>Compliance Dates</span><span>Multi-User Roles</span><span>P&amp;L &amp; CSV</span>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="card" id="auth-card"></div>
+  </div>
+</div>
+
+<div class="shell" id="app-shell">
+  <aside>
+    <div id="side-brand" style="padding:6px 10px 12px; color:#fff; border-bottom:1px solid rgba(255,255,255,.1);"></div>
+    <div class="nav-sec">Overview</div>
+    <button class="nav-btn active" data-v="dashboard" onclick="go('dashboard')">Dashboard</button>
+    <div class="nav-sec">Fleet &amp; Ops</div>
+    <button class="nav-btn" data-v="vehicles" onclick="go('vehicles')">Vehicles</button>
+    <button class="nav-btn" data-v="drivers" onclick="go('drivers')">Drivers</button>
+    <button class="nav-btn" data-v="attendance" onclick="go('attendance')">Attendance</button>
+    <button class="nav-btn" data-v="clients" onclick="go('clients')">Clients</button>
+    <button class="nav-btn" data-v="loads" onclick="go('loads')">Loads &amp; Trips</button>
+    <button class="nav-btn" data-v="warehouse" onclick="go('warehouse')">Warehouse</button>
+    <button class="nav-btn" data-v="rented" onclick="go('rented')">Rented Vehicles</button>
+    <button class="nav-btn" data-v="fuel" onclick="go('fuel')">Fuel &amp; Mileage</button>
+    <button class="nav-btn" data-v="maintenance" onclick="go('maintenance')">Maintenance</button>
+    <div class="nav-sec">Finance &amp; Admin</div>
+    <button class="nav-btn" data-v="invoices" onclick="go('invoices')">Invoices</button>
+    <button class="nav-btn" data-v="pnl" onclick="go('pnl')">Profit &amp; Loss</button>
+    <button class="nav-btn" data-v="reports" onclick="go('reports')">Reports</button>
+    <button class="nav-btn" data-v="notifications" onclick="go('notifications')">Notifications</button>
+    <button class="nav-btn" data-v="users" onclick="go('users')">Users</button>
+    <button class="nav-btn" data-v="settings" onclick="go('settings')">Settings &amp; Drive</button>
+    <div style="margin-top:auto; padding:10px; font-size:11px; color:#96ABC9; border-top:1px solid rgba(255,255,255,.1);">
+      <div id="sync-label">Local storage (permanent)</div>
+      <button class="btn sm" style="width:100%; margin-top:8px;" onclick="logout()">Sign out</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <strong id="top-title">GANESH TRANS</strong>
+      <span class="pill" id="top-badge">LOCAL</span>
+      <span id="top-user" style="color:var(--muted); font-size:12px;"></span>
+      <div style="margin-left:auto; display:flex; gap:8px;">
+        <button class="btn sm" onclick="toggleTheme()">Theme</button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<script>
+const DB_KEY = 'ganesh_trans_erp_db_v2';
+const CFG_KEY = 'ganesh_trans_erp_cfg_v2';
+const DRIVE_FOLDER = 'GaneshTransERP';
+let sessionUser = null, currentView = 'dashboard', chartObj = null, driveToken = null, driveExpiry = 0, driveFolderId = null;
+
+const emptyDB = () => ({
+  company: { name: 'Ganesh Trans', gst: '', phone: '', address: '', prefix: 'GT-', logoDataUrl: '' },
+  users: [], // { username, name, role, salt, hash }
+  vehicles: [], drivers: [], attendance: [], clients: [], loads: [],
+  warehouses: [], rented: [], fuel: [], maintenance: [], invoices: [], notifications: []
+});
+
+const defaultCfg = () => ({
+  driveEnabled: false,
+  clientId: '',
+  autoSyncOnSave: true,
+  lastSyncedAt: ''
+});
+
+let DB = (() => { try { return Object.assign(emptyDB(), JSON.parse(localStorage.getItem(DB_KEY) || '{}')); } catch { return emptyDB(); } })();
+let CFG = (() => { try { return Object.assign(defaultCfg(), JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch { return defaultCfg(); } })();
+
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const today = () => new Date().toISOString().slice(0,10);
+function toast(msg){ const d=document.createElement('div'); d.className='toast'; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),2800); }
+
+function logoHtml(label='GANESH TRANS'){
+  if (DB.company.logoDataUrl) {
+    return `<span class="gt-logo"><img src="${DB.company.logoDataUrl}" alt="Logo" style="width:38px;height:38px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;"><span>${label}</span></span>`;
+  }
+  return `<span class="gt-logo">
+    <svg viewBox="0 0 48 48" fill="none">
+      <rect width="48" height="48" rx="11" fill="#0D1F3C"/>
+      <path d="M8 35C11 20 23 11 40 13" stroke="#F26B1D" stroke-width="4" stroke-linecap="round"/>
+      <path d="M12 37H37L40 28H31L27 21H15L12 37Z" fill="#FFFFFF"/>
+      <circle cx="18" cy="38" r="3.5" fill="#F26B1D"/>
+      <circle cx="33" cy="38" r="3.5" fill="#F26B1D"/>
+    </svg><span>${label}</span></span>`;
+}
+
+async function hashPass(pw, salt){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pw));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function verifyUser(username, password){
+  const u = DB.users.find(x => x.username === username);
+  if (!u) return null;
+  const h = await hashPass(password, u.salt);
+  return h === u.hash ? u : null;
+}
+
+async function saveDB(){
+  localStorage.setItem(DB_KEY, JSON.stringify(DB));
+  if (CFG.driveEnabled && CFG.autoSyncOnSave && CFG.clientId && driveToken && Date.now() < driveExpiry - 30000) {
+    try { await syncDriveNow(true); } catch { setSyncLabel('Drive token expired — reconnect in Settings'); }
+  }
+}
+function saveCFG(){ localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); }
+function setSyncLabel(txt){ const el = document.getElementById('sync-label'); if (el) el.textContent = txt; }
+
+function renderAuth(){
+  document.getElementById('login-brand').innerHTML = logoHtml((DB.company.name || 'GANESH TRANS').toUpperCase());
+  const card = document.getElementById('auth-card');
+  if (!DB.users.length) {
+    card.innerHTML = `
+      <h2 style="margin-bottom:4px;">Create Admin Account</h2>
+      <p style="color:var(--muted); font-size:12.5px; margin-bottom:14px;">First-time setup only. After this, relogin asks directly for username and password.</p>
+      <div class="field"><label>Company Name</label><input id="setup-co" value="${DB.company.name || 'Ganesh Trans'}"></div>
+      <div class="field"><label>Your Name</label><input id="setup-name" placeholder="Ganesh"></div>
+      <div class="field"><label>Username</label><input id="setup-user" placeholder="admin"></div>
+      <div class="field"><label>Password (min 4 chars)</label><input id="setup-pass" type="password"></div>
+      <button class="btn primary" style="width:100%;" onclick="initAdmin()">Create &amp; Enter</button>
+    `;
+  } else {
+    card.innerHTML = `
+      <h2 style="margin-bottom:4px;">Sign in</h2>
+      <p style="color:var(--muted); font-size:12.5px; margin-bottom:16px;">${DB.company.name || 'Ganesh Trans'} ERP</p>
+      <div class="field"><label>Username</label><input id="login-user" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="login-pass" type="password" autocomplete="current-password"></div>
+      <button class="btn primary" style="width:100%;" onclick="doLogin()">Sign in</button>
+    `;
+  }
+}
+
+async function initAdmin(){
+  const co = document.getElementById('setup-co').value.trim() || 'Ganesh Trans';
+  const name = document.getElementById('setup-name').value.trim() || 'Administrator';
+  const username = document.getElementById('setup-user').value.trim();
+  const pass = document.getElementById('setup-pass').value;
+  if (!username || pass.length < 4) return toast('Enter a username and 4+ char password.');
+  const salt = crypto.randomUUID();
+  DB.company.name = co;
+  DB.users.push({ username, name, role: 'admin', salt, hash: await hashPass(pass, salt) });
+  await saveDB();
+  sessionUser = DB.users[0];
+  enterApp();
+}
+
+async function doLogin(){
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const found = await verifyUser(u, p);
+  if (!found) return toast('Invalid username or password.');
+  sessionUser = found;
+  enterApp();
+}
+
+function logout(){
+  sessionUser = null;
+  document.getElementById('app-shell').classList.remove('active');
+  document.getElementById('auth-screen').style.display = 'flex';
+  renderAuth();
+}
+
+function enterApp(){
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-shell').classList.add('active');
+  document.getElementById('side-brand').innerHTML = logoHtml((DB.company.name || 'GANESH TRANS').toUpperCase());
+  document.getElementById('top-title').textContent = (DB.company.name || 'GANESH TRANS').toUpperCase();
+  document.getElementById('top-badge').textContent = CFG.driveEnabled ? 'DRIVE CONFIGURED' : 'LOCAL';
+  document.getElementById('top-user').textContent = `${sessionUser.name} (${sessionUser.role})`;
+  setSyncLabel(CFG.driveEnabled ? (driveToken ? 'Drive connected' : 'Drive saved (reconnect to sync)') : 'Local storage (permanent)');
+  go(currentView);
+}
+
+function go(v){
+  const roleRestricted = sessionUser.role === 'driver' && !['attendance','notifications'].includes(v);
+  if (roleRestricted) { toast('Driver role only has Attendance & Notifications.'); v = 'attendance'; }
+  currentView = v;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.v === v));
+  const el = document.getElementById('content');
+  const map = {
+    dashboard: rDashboard, vehicles: rVehicles, drivers: rDrivers, attendance: rAttendance,
+    clients: rClients, loads: rLoads, warehouse: rWarehouse, rented: rRented,
+    fuel: rFuel, maintenance: rMaintenance, invoices: rInvoices, pnl: rPnL,
+    reports: rReports, notifications: rNotifications, users: rUsers, settings: rSettings
+  };
+  (map[v] || rDashboard)(el);
+}
+
+function financials(){
+  const rev = DB.invoices.reduce((s,i)=>s + Number(i.total||0), 0);
+  const fuel = DB.fuel.reduce((s,f)=>s + Number(f.amount||0), 0);
+  const maint = DB.maintenance.reduce((s,m)=>s + Number(m.cost||0), 0);
+  const rent = DB.rented.reduce((s,r)=>s + Number(r.rent||0), 0);
+  const exp = fuel + maint + rent;
+  return { rev, fuel, maint, rent, exp, net: rev - exp };
+}
+
+function rDashboard(el){
+  const f = financials();
+  const onTrip = DB.vehicles.filter(v=>v.status==='On Trip').length;
+  const dueInv = DB.invoices.filter(i=>i.status!=='Paid').reduce((s,i)=>s + (Number(i.total||0)-Number(i.paid||0)), 0);
+  el.innerHTML = `
+    <div class="head"><div><h1>Dashboard</h1><p style="color:var(--muted);font-size:12px;">Live totals from your records</p></div><button class="btn primary" onclick="openLoadModal()">+ New Load</button></div>
+    <div class="kpis">
+      <div class="kpi"><small>Vehicles</small><b>${DB.vehicles.length}</b></div>
+      <div class="kpi"><small>On Trip</small><b>${onTrip}</b></div>
+      <div class="kpi"><small>Drivers</small><b>${DB.drivers.length}</b></div>
+      <div class="kpi"><small>Clients</small><b>${DB.clients.length}</b></div>
+      <div class="kpi"><small>Revenue</small><b>${money(f.rev)}</b></div>
+      <div class="kpi"><small>Expenses</small><b>${money(f.exp)}</b></div>
+      <div class="kpi"><small>Net P&amp;L</small><b style="color:${f.net>=0?'var(--ok)':'var(--bad)'}">${money(f.net)}</b></div>
+      <div class="kpi"><small>Pending Due</small><b>${money(dueInv)}</b></div>
+    </div>
+    <div class="panel"><h3 style="margin-bottom:10px;">Revenue vs Expense Breakdown</h3><div style="height:240px;"><canvas id="cDash"></canvas></div></div>
+  `;
+  if (chartObj) chartObj.destroy();
+  chartObj = new Chart(document.getElementById('cDash'), {
+    type:'bar',
+    data:{labels:['Revenue','Fuel','Maintenance','Rented'], datasets:[{data:[f.rev,f.fuel,f.maint,f.rent], backgroundColor:['#0D1F3C','#F26B1D','#D98A00','#1E8E5A'], borderRadius:6}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}}
+  });
+}
+
+function simpleTable(title, actionHtml, headers, rows){
+  return `<div class="head"><h1>${title}</h1>${actionHtml||''}</div><div class="panel"><div class="tbl-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${headers.length}" class="empty">No records yet.</td></tr>`}</tbody></table></div></div>`;
+}
+
+function openModal(title, fields, onSave){
+  const box = document.getElementById('modal-box');
+  box.innerHTML = `<h3 style="margin-bottom:12px;">${title}</h3><div class="fgrid">${fields.map(f=>`<div class="field ${f.full?'full':''}"><label>${f.label}</label>${f.type==='select'?`<select id="${f.id}">${f.opts.map(o=>`<option ${o===f.val?'selected':''}>${o}</option>`).join('')}</select>`:`<input id="${f.id}" type="${f.type||'text'}" value="${f.val||''}">`}</div>`).join('')}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="m-save">Save</button></div>`;
+  document.getElementById('modal-bg').classList.add('open');
+  document.getElementById('m-save').onclick = onSave;
+}
+function closeModal(){ document.getElementById('modal-bg').classList.remove('open'); }
+
+function rVehicles(el){
+  el.innerHTML = simpleTable('Vehicles', `<button class="btn primary" onclick="addVehicle()">+ Add Vehicle</button>`,
+    ['Number','Type','Capacity','Insurance Exp','Fitness Exp','Status',''],
+    DB.vehicles.map((v,i)=>`<tr><td class="mono"><b>${v.number}</b></td><td>${v.type}</td><td>${v.cap}</td><td>${v.ins||'-'}</td><td>${v.fit||'-'}</td><td><span class="pill">${v.status}</span></td><td><button class="btn danger sm" onclick="delRec('vehicles',${i})">Delete</button></td></tr>`)
+  );
+}
+function addVehicle(){
+  openModal('Add Vehicle', [
+    {id:'v-no',label:'Vehicle No',val:''},{id:'v-type',label:'Type',type:'select',opts:['Open Truck','Container Trailer','Mini Truck','Tanker'],val:'Open Truck'},
+    {id:'v-cap',label:'Capacity',val:'25 T'},{id:'v-status',label:'Status',type:'select',opts:['Available','On Trip','Maintenance','Breakdown'],val:'Available'},
+    {id:'v-ins',label:'Insurance Expiry',type:'date'},{id:'v-fit',label:'Fitness Expiry',type:'date'}
+  ], async ()=>{
+    const number = document.getElementById('v-no').value.trim(); if(!number) return toast('Enter vehicle number.');
+    DB.vehicles.unshift({number, type:document.getElementById('v-type').value, cap:document.getElementById('v-cap').value, status:document.getElementById('v-status').value, ins:document.getElementById('v-ins').value, fit:document.getElementById('v-fit').value});
+    await saveDB(); closeModal(); go('vehicles');
+  });
+}
+
+function rDrivers(el){
+  el.innerHTML = simpleTable('Drivers', `<button class="btn primary" onclick="addDriver()">+ Add Driver</button>`,
+    ['Name','Phone','License','Expiry','Status',''],
+    DB.drivers.map((d,i)=>`<tr><td><b>${d.name}</b></td><td>${d.phone||'-'}</td><td class="mono">${d.lic||'-'}</td><td>${d.exp||'-'}</td><td><span class="pill">${d.status}</span></td><td><button class="btn danger sm" onclick="delRec('drivers',${i})">Delete</button></td></tr>`)
+  );
+}
+function addDriver(){
+  openModal('Add Driver', [{id:'d-n',label:'Name'},{id:'d-p',label:'Phone'},{id:'d-l',label:'License'},{id:'d-e',label:'Expiry',type:'date'},{id:'d-s',label:'Status',type:'select',opts:['Available','On Trip','On Leave'],val:'Available'}], async ()=>{
+    const name = document.getElementById('d-n').value.trim(); if(!name) return toast('Enter name.');
+    DB.drivers.unshift({name, phone:document.getElementById('d-p').value, lic:document.getElementById('d-l').value, exp:document.getElementById('d-e').value, status:document.getElementById('d-s').value});
+    await saveDB(); closeModal(); go('drivers');
+  });
+}
+
+function rAttendance(el){
+  const d = today();
+  el.innerHTML = simpleTable(`Driver Attendance (${d})`, '',
+    ['Driver','Today','Mark'],
+    DB.drivers.map(dr=>{
+      const rec = DB.attendance.find(a=>a.driver===dr.name && a.date===d);
+      return `<tr><td><b>${dr.name}</b></td><td>${rec?`<span class="pill ok">${rec.status}</span>`:'Unmarked'}</td><td><button class="btn sm" onclick="markAtt('${dr.name}','${d}','Present')">Present</button> <button class="btn sm" onclick="markAtt('${dr.name}','${d}','Absent')">Absent</button> <button class="btn sm" onclick="markAtt('${dr.name}','${d}','Leave')">Leave</button></td></tr>`;
+    })
+  );
+}
+async function markAtt(driver, date, status){
+  const idx = DB.attendance.findIndex(a=>a.driver===driver && a.date===date);
+  if (idx>-1) DB.attendance[idx].status = status; else DB.attendance.unshift({driver,date,status});
+  await saveDB(); go('attendance'); toast(`${driver}: ${status}`);
+}
+
+function rClients(el){
+  el.innerHTML = simpleTable('Clients', `<button class="btn primary" onclick="addClient()">+ Add Client</button>`,
+    ['Company','GSTIN','Phone','Terms',''],
+    DB.clients.map((c,i)=>`<tr><td><b>${c.company}</b></td><td class="mono">${c.gst||'-'}</td><td>${c.phone||'-'}</td><td>${c.terms||'Net 30'}</td><td><button class="btn danger sm" onclick="delRec('clients',${i})">Delete</button></td></tr>`)
+  );
+}
+function addClient(){
+  openModal('Add Client', [{id:'c-n',label:'Company',full:true},{id:'c-g',label:'GSTIN'},{id:'c-p',label:'Phone'},{id:'c-t',label:'Terms',val:'Net 30'}], async ()=>{
+    const company = document.getElementById('c-n').value.trim(); if(!company) return toast('Enter company.');
+    DB.clients.unshift({company, gst:document.getElementById('c-g').value, phone:document.getElementById('c-p').value, terms:document.getElementById('c-t').value});
+    await saveDB(); closeModal(); go('clients');
+  });
+}
+
+function rLoads(el){
+  el.innerHTML = simpleTable('Loads & Trips', `<button class="btn primary" onclick="openLoadModal()">+ New Load</button>`,
+    ['Date','Client','Route','Vehicle','Freight','Status',''],
+    DB.loads.map((l,i)=>`<tr><td>${l.date}</td><td>${l.client}</td><td>${l.route}</td><td class="mono">${l.vehicle||'-'}</td><td>${money(l.freight)}</td><td><span class="pill">${l.status}</span></td><td><button class="btn danger sm" onclick="delRec('loads',${i})">Delete</button></td></tr>`)
+  );
+}
+function openLoadModal(){
+  openModal('New Load Booking', [
+    {id:'l-d',label:'Date',type:'date',val:today()},{id:'l-c',label:'Client',val:DB.clients[0]?.company||''},
+    {id:'l-r',label:'Route (From → To)',full:true},{id:'l-v',label:'Vehicle No'},{id:'l-f',label:'Freight (₹)',type:'number',val:'0'},
+    {id:'l-s',label:'Status',type:'select',opts:['Pending','Loaded','In Transit','Delivered'],val:'Pending'}
+  ], async ()=>{
+    const client = document.getElementById('l-c').value.trim(), route = document.getElementById('l-r').value.trim();
+    if(!client||!route) return toast('Client and route required.');
+    DB.loads.unshift({date:document.getElementById('l-d').value, client, route, vehicle:document.getElementById('l-v').value.trim(), freight:Number(document.getElementById('l-f').value||0), status:document.getElementById('l-s').value});
+    await saveDB(); closeModal(); go('loads');
+  });
+}
+
+function rWarehouse(el){
+  el.innerHTML = simpleTable('Warehouses', `<button class="btn primary" onclick="addWH()">+ Add Warehouse</button>`,
+    ['Name','Location','Capacity','Stock',''],
+    DB.warehouses.map((w,i)=>`<tr><td><b>${w.name}</b></td><td>${w.loc||'-'}</td><td>${w.cap||0}</td><td>${w.stock||0}</td><td><button class="btn danger sm" onclick="delRec('warehouses',${i})">Delete</button></td></tr>`)
+  );
+}
+function addWH(){
+  openModal('Add Warehouse', [{id:'w-n',label:'Name'},{id:'w-l',label:'Location'},{id:'w-c',label:'Capacity',type:'number',val:'0'},{id:'w-s',label:'Stock',type:'number',val:'0'}], async ()=>{
+    const name = document.getElementById('w-n').value.trim(); if(!name) return;
+    DB.warehouses.unshift({name, loc:document.getElementById('w-l').value, cap:Number(document.getElementById('w-c').value||0), stock:Number(document.getElementById('w-s').value||0)});
+    await saveDB(); closeModal(); go('warehouse');
+  });
+}
+
+function rRented(el){
+  el.innerHTML = simpleTable('Rented Vehicles', `<button class="btn primary" onclick="addRented()">+ Add Rented</button>`,
+    ['Agency','Vehicle No','Period','Rent','Paid',''],
+    DB.rented.map((r,i)=>`<tr><td>${r.agency}</td><td class="mono">${r.no}</td><td>${r.period}</td><td>${money(r.rent)}</td><td>${money(r.paid)}</td><td><button class="btn danger sm" onclick="delRec('rented',${i})">Delete</button></td></tr>`)
+  );
+}
+function addRented(){
+  openModal('Add Rented Vehicle', [{id:'r-a',label:'Agency'},{id:'r-n',label:'Vehicle No'},{id:'r-p',label:'Period',val:'Per Trip'},{id:'r-r',label:'Rent (₹)',type:'number',val:'0'},{id:'r-pa',label:'Paid (₹)',type:'number',val:'0'}], async ()=>{
+    DB.rented.unshift({agency:document.getElementById('r-a').value.trim(), no:document.getElementById('r-n').value.trim(), period:document.getElementById('r-p').value, rent:Number(document.getElementById('r-r').value||0), paid:Number(document.getElementById('r-pa').value||0)});
+    await saveDB(); closeModal(); go('rented');
+  });
+}
+
+function rFuel(el){
+  el.innerHTML = simpleTable('Fuel & Mileage', `<button class="btn primary" onclick="addFuel()">+ Log Fuel</button>`,
+    ['Date','Vehicle','Liters','Amount','Odometer',''],
+    DB.fuel.map((f,i)=>`<tr><td>${f.date}</td><td class="mono">${f.vehicle}</td><td>${f.liters} L</td><td>${money(f.amount)}</td><td class="mono">${f.odo||0}</td><td><button class="btn danger sm" onclick="delRec('fuel',${i})">Delete</button></td></tr>`)
+  );
+}
+function addFuel(){
+  openModal('Log Fuel', [{id:'f-d',label:'Date',type:'date',val:today()},{id:'f-v',label:'Vehicle No'},{id:'f-l',label:'Liters',type:'number',val:'0'},{id:'f-a',label:'Amount (₹)',type:'number',val:'0'},{id:'f-o',label:'Odometer',type:'number',val:'0'}], async ()=>{
+    DB.fuel.unshift({date:document.getElementById('f-d').value, vehicle:document.getElementById('f-v').value.trim(), liters:Number(document.getElementById('f-l').value||0), amount:Number(document.getElementById('f-a').value||0), odo:Number(document.getElementById('f-o').value||0)});
+    await saveDB(); closeModal(); go('fuel');
+  });
+}
+
+function rMaintenance(el){
+  el.innerHTML = simpleTable('Maintenance', `<button class="btn primary" onclick="addMaint()">+ New Ticket</button>`,
+    ['Date','Vehicle','Type','Cost','Status',''],
+    DB.maintenance.map((m,i)=>`<tr><td>${m.date}</td><td class="mono">${m.vehicle}</td><td>${m.type}</td><td>${money(m.cost)}</td><td><span class="pill">${m.status}</span></td><td><button class="btn danger sm" onclick="delRec('maintenance',${i})">Delete</button></td></tr>`)
+  );
+}
+function addMaint(){
+  openModal('New Maintenance Ticket', [{id:'m-d',label:'Date',type:'date',val:today()},{id:'m-v',label:'Vehicle No'},{id:'m-t',label:'Type',val:'Service'},{id:'m-c',label:'Cost (₹)',type:'number',val:'0'},{id:'m-s',label:'Status',type:'select',opts:['In Progress','Completed'],val:'In Progress'}], async ()=>{
+    DB.maintenance.unshift({date:document.getElementById('m-d').value, vehicle:document.getElementById('m-v').value.trim(), type:document.getElementById('m-t').value, cost:Number(document.getElementById('m-c').value||0), status:document.getElementById('m-s').value});
+    await saveDB(); closeModal(); go('maintenance');
+  });
+}
+
+function rInvoices(el){
+  el.innerHTML = simpleTable('Invoices', `<button class="btn primary" onclick="addInvoice()">+ Create Invoice</button>`,
+    ['Invoice #','Date','Client','Freight','GST','Total','Paid','Status',''],
+    DB.invoices.map((inv,i)=>`<tr><td class="mono"><b>${inv.id}</b></td><td>${inv.date}</td><td>${inv.client}</td><td>${money(inv.freight)}</td><td>${money(inv.gst)}</td><td><b>${money(inv.total)}</b></td><td>${money(inv.paid)}</td><td><span class="pill ${inv.status==='Paid'?'ok':''}">${inv.status}</span></td><td><button class="btn sm" onclick="printInvoice(${i})">Print</button> <button class="btn danger sm" onclick="delRec('invoices',${i})">Del</button></td></tr>`)
+  );
+}
+function addInvoice(){
+  openModal('Create Invoice', [
+    {id:'i-d',label:'Date',type:'date',val:today()},{id:'i-c',label:'Client',val:DB.clients[0]?.company||''},
+    {id:'i-f',label:'Freight (₹)',type:'number',val:'0'},{id:'i-gst',label:'Add 18% GST?',type:'select',opts:['No','Yes'],val:'No'},
+    {id:'i-p',label:'Paid (₹)',type:'number',val:'0'}
+  ], async ()=>{
+    const freight = Number(document.getElementById('i-f').value||0);
+    const gst = document.getElementById('i-gst').value === 'Yes' ? Math.round(freight*0.18) : 0;
+    const total = freight + gst;
+    const paid = Number(document.getElementById('i-p').value||0);
+    const id = (DB.company.prefix || 'GT-') + String(DB.invoices.length + 101);
+    DB.invoices.unshift({id, date:document.getElementById('i-d').value, client:document.getElementById('i-c').value.trim(), freight, gst, total, paid, status: paid>=total && total>0 ? 'Paid':'Pending'});
+    await saveDB(); closeModal(); go('invoices');
+  });
+}
+function printInvoice(i){
+  const inv = DB.invoices[i];
+  const w = window.open('', '_blank');
+  w.document.write(`<html><body style="font-family:Arial;padding:32px;"><h2>${DB.company.name} — Invoice ${inv.id}</h2><p>Date: ${inv.date} | Client: ${inv.client}</p><hr><p>Freight: ${money(inv.freight)}<br>GST: ${money(inv.gst)}<br><b>Total: ${money(inv.total)}</b><br>Paid: ${money(inv.paid)}</p></body></html>`);
+  w.print();
+}
+
+function rPnL(el){
+  const f = financials();
+  el.innerHTML = `<div class="head"><h1>Profit &amp; Loss</h1></div><div class="panel"><table><tbody>
+    <tr><td>Total Invoiced Revenue</td><td><b>${money(f.rev)}</b></td></tr>
+    <tr><td>Fuel Expenses</td><td>${money(f.fuel)}</td></tr>
+    <tr><td>Maintenance Expenses</td><td>${money(f.maint)}</td></tr>
+    <tr><td>Rented Vehicles</td><td>${money(f.rent)}</td></tr>
+    <tr><td><b>Net Profit / (Loss)</b></td><td style="color:${f.net>=0?'var(--ok)':'var(--bad)'}"><b>${money(f.net)}</b></td></tr>
+  </tbody></table></div>`;
+}
+
+function rReports(el){
+  const packs = [
+    ['vehicles', ['number','type','cap','status']],
+    ['drivers', ['name','phone','lic','status']],
+    ['clients', ['company','gst','phone','terms']],
+    ['loads', ['date','client','route','freight','status']],
+    ['invoices', ['id','date','client','total','paid','status']],
+    ['fuel', ['date','vehicle','liters','amount','odo']]
+  ];
+  el.innerHTML = `<div class="head"><h1>Reports (CSV)</h1></div><div class="grid2">${packs.map(([k,cols])=>`<div class="panel"><h3>${k.toUpperCase()}</h3><p style="color:var(--muted);margin:6px 0 10px;">${DB[k].length} rows</p><button class="btn navy" onclick="exportCsv('${k}',${JSON.stringify(cols)})">Download CSV</button></div>`).join('')}</div>`;
+}
+function exportCsv(key, cols){
+  const csv = [cols.join(','), ...DB[key].map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = `${key}.csv`; a.click();
+}
+
+function rNotifications(el){
+  const alerts = [];
+  DB.vehicles.forEach(v=>{ if(v.ins && v.ins<=today()) alerts.push(`Insurance expired/due: ${v.number} (${v.ins})`); if(v.fit && v.fit<=today()) alerts.push(`Fitness expired/due: ${v.number} (${v.fit})`); });
+  DB.drivers.forEach(d=>{ if(d.exp && d.exp<=today()) alerts.push(`License expired/due: ${d.name} (${d.exp})`); });
+  DB.invoices.filter(i=>i.status!=='Paid').forEach(i=>alerts.push(`Pending invoice ${i.id} — ${i.client} (${money(i.total-i.paid)})`));
+  el.innerHTML = simpleTable('Notifications', '', ['Alert'], alerts.map(a=>`<tr><td>${a}</td></tr>`));
+}
+
+function rUsers(el){
+  if (sessionUser.role !== 'admin') return el.innerHTML = `<div class="panel empty">Only admins can manage users.</div>`;
+  el.innerHTML = simpleTable('Users', `<button class="btn primary" onclick="addUserModal()">+ Add User</button>`,
+    ['Name','Username','Role',''],
+    DB.users.map((u,i)=>`<tr><td><b>${u.name}</b></td><td class="mono">${u.username}</td><td><span class="pill">${u.role}</span></td><td>${u.username===sessionUser.username?'Current':`<button class="btn danger sm" onclick="delRec('users',${i})">Remove</button>`}</td></tr>`)
+  );
+}
+function addUserModal(){
+  openModal('Add User', [
+    {id:'u-n',label:'Full Name'},{id:'u-u',label:'Username'},
+    {id:'u-r',label:'Role',type:'select',opts:['admin','manager','accountant','dispatcher','driver'],val:'dispatcher'},
+    {id:'u-p',label:'Password',type:'password'}
+  ], async ()=>{
+    const name = document.getElementById('u-n').value.trim(), username = document.getElementById('u-u').value.trim(), pass = document.getElementById('u-p').value;
+    if(!name||!username||pass.length<4) return toast('Fill all fields (4+ char password).');
+    if(DB.users.some(x=>x.username===username)) return toast('Username already exists.');
+    const salt = crypto.randomUUID();
+    DB.users.push({name, username, role:document.getElementById('u-r').value, salt, hash: await hashPass(pass, salt)});
+    await saveDB(); closeModal(); go('users'); toast('User added.');
+  });
+}
+
+function rSettings(el){
+  el.innerHTML = `
+    <div class="head"><h1>Settings &amp; Google Drive</h1></div>
+    <div class="grid2">
+      <div class="panel">
+        <h3 style="margin-bottom:10px;">Ganesh Trans Profile &amp; Logo</h3>
+        <div class="field"><label>Company Name</label><input id="s-name" value="${DB.company.name}"></div>
+        <div class="field"><label>GSTIN</label><input id="s-gst" value="${DB.company.gst}"></div>
+        <div class="field"><label>Invoice Prefix</label><input id="s-pre" value="${DB.company.prefix}"></div>
+        <div class="field"><label>Custom Logo File (PNG/SVG)</label><input type="file" accept="image/*" onchange="uploadLogo(this)"></div>
+        <button class="btn navy" onclick="saveProfile()">Save Profile</button>
+      </div>
+      <div class="panel">
+        <h3 style="margin-bottom:10px;">Google Drive Backup (Protected)</h3>
+        <p style="color:var(--muted);font-size:12px;margin-bottom:10px;">Saved permanently until edited. Changing or saving Drive settings requires your username &amp; password.</p>
+        <div class="field"><label>Google OAuth Client ID</label><input id="d-cid" value="${CFG.clientId||''}" placeholder="xxxx.apps.googleusercontent.com"></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:10px;"><input type="checkbox" id="d-en" ${CFG.driveEnabled?'checked':''}> Enable Google Drive sync</label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:12px;"><input type="checkbox" id="d-auto" ${CFG.autoSyncOnSave?'checked':''}> Auto-sync on every save</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn primary" onclick="guardedDriveAction('save')">Verify Password &amp; Save</button>
+          <button class="btn navy" onclick="guardedDriveAction('connect')">Verify Password &amp; Connect</button>
+          <button class="btn" onclick="exportBackup()">Export JSON</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function uploadLogo(inp){
+  const f = inp.files?.[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = async () => { DB.company.logoDataUrl = r.result; await saveDB(); enterApp(); toast('Logo updated.'); };
+  r.readAsDataURL(f);
+}
+async function saveProfile(){
+  DB.company.name = document.getElementById('s-name').value.trim() || 'Ganesh Trans';
+  DB.company.gst = document.getElementById('s-gst').value.trim();
+  DB.company.prefix = document.getElementById('s-pre').value.trim() || 'GT-';
+  await saveDB(); enterApp(); toast('Profile saved.');
+}
+
+function guardedDriveAction(mode){
+  const cid = document.getElementById('d-cid').value.trim();
+  const enabled = document.getElementById('d-en').checked;
+  const autoSync = document.getElementById('d-auto').checked;
+  openModal('Security Check — Confirm Credentials', [
+    {id:'g-u',label:'Username',val:sessionUser.username},
+    {id:'g-p',label:'Password',type:'password'}
+  ], async ()=>{
+    const ok = await verifyUser(document.getElementById('g-u').value.trim(), document.getElementById('g-p').value);
+    if (!ok) return toast('Verification failed.');
+    CFG.clientId = cid; CFG.driveEnabled = enabled; CFG.autoSyncOnSave = autoSync;
+    saveCFG(); closeModal();
+    document.getElementById('top-badge').textContent = CFG.driveEnabled ? 'DRIVE CONFIGURED' : 'LOCAL';
+    if (mode === 'connect' && CFG.driveEnabled && CFG.clientId) connectDrive();
+    else toast('Drive settings saved permanently.');
+  });
+}
+
+function connectDrive(){
+  if (!window.google?.accounts?.oauth2) return toast('Google sign-in script unavailable.');
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: CFG.clientId,
+    scope: 'https://www.googleapis.com/auth/drive.file',
+    callback: async (resp) => {
+      if (!resp?.access_token) return toast('Drive sign-in cancelled.');
+      driveToken = resp.access_token;
+      driveExpiry = Date.now() + (Number(resp.expires_in || 3600) * 1000);
+      await syncDriveNow(false);
+      toast('Connected & synced to Google Drive.');
+    }
+  });
+  client.requestAccessToken({ prompt: '' });
+}
+
+async function driveApi(url, opts={}){
+  const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({}, opts.headers||{}, { Authorization: 'Bearer ' + driveToken }) }));
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+async function syncDriveNow(silent){
+  if (!driveFolderId) {
+    const q = encodeURIComponent(`name='${DRIVE_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+    const f = await driveApi(`https://www.googleapis.com/drive/v3/files?q=${q}`);
+    if (f.files?.length) driveFolderId = f.files[0].id;
+    else {
+      const c = await driveApi('https://www.googleapis.com/drive/v3/files', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:DRIVE_FOLDER,mimeType:'application/vnd.google-apps.folder'}) });
+      driveFolderId = c.id;
+    }
+  }
+  const qf = encodeURIComponent(`name='ganesh-trans-erp.json' and '${driveFolderId}' in parents and trashed=false`);
+  const ex = await driveApi(`https://www.googleapis.com/drive/v3/files?q=${qf}`);
+  const body = JSON.stringify(DB);
+  if (ex.files?.length) {
+    await fetch(`https://www.googleapis.com/upload/drive/v3/files/${ex.files[0].id}?uploadType=media`, { method:'PATCH', headers:{Authorization:'Bearer '+driveToken,'Content-Type':'application/json'}, body });
+  } else {
+    const b = 'gt' + Date.now();
+    const mp = `--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:'ganesh-trans-erp.json',parents:[driveFolderId]})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
+    await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', { method:'POST', headers:{Authorization:'Bearer '+driveToken,'Content-Type':`multipart/related; boundary=${b}`}, body:mp });
+  }
+  CFG.lastSyncedAt = new Date().toISOString(); saveCFG();
+  setSyncLabel('Synced to Google Drive');
+  if (!silent) toast('Backed up to Drive.');
+}
+
+function exportBackup(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({company:DB.company,records:DB},null,2)],{type:'application/json'}));
+  a.download = 'ganesh-trans-backup.json'; a.click();
+}
+
+async function delRec(key, i){ DB[key].splice(i,1); await saveDB(); go(currentView); toast('Deleted.'); }
+function toggleTheme(){ document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; }
+
+renderAuth();
+</script>
+</body>
+</html>
