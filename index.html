@@ -18,64 +18,75 @@ html[data-theme="dark"]{
   --canvas:#08101C; --card:#0F1A2E; --border:#223452; --text:#E7EEF8; --muted:#95A6BF; --accent-soft:#352116;
 }
 *{box-sizing:border-box; margin:0; padding:0;}
-body{font-family:Inter,sans-serif; background:var(--canvas); color:var(--text); font-size:13.5px;}
+body{font-family:Inter,sans-serif; background:var(--canvas); color:var(--text); font-size:13.5px; -webkit-tap-highlight-color:transparent;}
 h1,h2,h3,h4{font-family:Sora,sans-serif; letter-spacing:-0.01em;}
 .mono{font-family:'JetBrains Mono',monospace;}
 button,input,select{font-family:Inter,sans-serif;}
 
 .gt-logo{display:inline-flex; align-items:center; gap:10px; font-family:Sora,sans-serif; font-weight:800; letter-spacing:.02em;}
-.gt-logo svg{width:38px; height:38px; flex-shrink:0;}
+.gt-logo svg{width:36px; height:36px; flex-shrink:0;}
 
-/* Login split matching your preferred layout */
+/* Login */
 .login-wrap{min-height:100vh; display:flex;}
-.login-left{flex:1.1; background:linear-gradient(155deg,#091426 0%,#0E2447 58%,#1A3866 100%); color:#EEF4FC; padding:44px; display:flex; flex-direction:column; justify-content:space-between;}
-.login-left h1{font-size:32px; line-height:1.18; max-width:480px; margin-bottom:12px;}
+.login-left{flex:1.05; background:linear-gradient(155deg,#091426 0%,#0E2447 58%,#1A3866 100%); color:#EEF4FC; padding:40px; display:flex; flex-direction:column; justify-content:space-between; gap:24px;}
+.login-left h1{font-size:clamp(24px,3.2vw,34px); line-height:1.18; max-width:480px; margin-bottom:10px;}
 .login-left p{color:#B7C7DE; max-width:430px; line-height:1.6;}
-.login-pills{display:flex; gap:10px; flex-wrap:wrap;}
+.login-pills{display:flex; gap:8px; flex-wrap:wrap;}
 .login-pills span{border:1px solid rgba(255,255,255,.18); padding:6px 12px; border-radius:999px; font-size:12px; color:#DCE7F5;}
-.login-right{flex:.85; display:grid; place-items:center; padding:28px; background:var(--canvas);}
-.card{width:100%; max-width:400px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:28px;}
-.field{margin-bottom:13px;}
+.login-right{flex:.9; display:grid; place-items:center; padding:20px; background:var(--canvas);}
+.card{width:100%; max-width:410px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px;}
+.field{margin-bottom:12px;}
 .field label{display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px;}
-.field input,.field select{width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:8px; background:var(--canvas); color:var(--text);}
-.btn{padding:8px 13px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); font-weight:600; cursor:pointer; font-size:12.5px;}
+.field input,.field select{width:100%; padding:10px 11px; border:1px solid var(--border); border-radius:8px; background:var(--canvas); color:var(--text); font-size:14px;}
+.btn{padding:9px 13px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); font-weight:600; cursor:pointer; font-size:12.5px; display:inline-flex; align-items:center; justify-content:center; gap:6px;}
 .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
 .btn.navy{background:var(--ink); border-color:var(--ink); color:#fff;}
 .btn.danger{background:var(--bad); border-color:var(--bad); color:#fff;}
-.btn.sm{padding:5px 9px; font-size:11.5px;}
+.btn.sm{padding:6px 10px; font-size:11.5px;}
 
-/* Shell */
+/* Shell + Mobile Drawer */
 .shell{display:none; min-height:100vh;}
 .shell.active{display:flex;}
-aside{width:236px; background:var(--ink); color:#DCE5F2; padding:14px 10px; display:flex; flex-direction:column; gap:2px; flex-shrink:0; position:sticky; top:0; height:100vh; overflow-y:auto;}
+aside{width:240px; background:var(--ink); color:#DCE5F2; padding:14px 10px; display:flex; flex-direction:column; gap:2px; flex-shrink:0; position:sticky; top:0; height:100vh; overflow-y:auto; z-index:90; transition:transform .2s ease;}
+.drawer-backdrop{display:none; position:fixed; inset:0; background:rgba(6,12,22,.55); z-index:85;}
+.drawer-backdrop.open{display:block;}
 .nav-sec{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#7E93B3; padding:12px 10px 4px;}
-.nav-btn{width:100%; text-align:left; padding:8px 11px; border:0; border-radius:8px; background:transparent; color:#C2D0E4; font-weight:500; cursor:pointer; font-size:12.8px;}
-.nav-btn.active,.nav-btn:hover{background:rgba(242,107,29,.2); color:#fff;}
+.nav-btn{width:100%; text-align:left; padding:9px 11px; border:0; border-radius:8px; background:transparent; color:#C2D0E4; font-weight:500; cursor:pointer; font-size:13px;}
+.nav-btn.active,.nav-btn:hover{background:rgba(242,107,29,.22); color:#fff;}
 .main{flex:1; min-width:0; display:flex; flex-direction:column;}
-.topbar{height:58px; background:var(--card); border-bottom:1px solid var(--border); padding:0 18px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:10;}
-.content{padding:20px; max-width:1400px; width:100%;}
-.head{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;}
-.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px;}
-.kpi{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:13px 14px;}
-.kpi small{font-size:10.5px; text-transform:uppercase; color:var(--muted); font-weight:700;}
-.kpi b{display:block; font-family:Sora,sans-serif; font-size:20px; margin-top:4px;}
-.panel{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:16px;}
-.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px;}
-.tbl-wrap{overflow-x:auto;}
+.topbar{min-height:58px; background:var(--card); border-bottom:1px solid var(--border); padding:8px 14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; position:sticky; top:0; z-index:40;}
+.menu-btn{display:none; width:38px; height:38px; border-radius:8px; border:1px solid var(--border); background:var(--canvas); color:var(--text); font-size:18px; cursor:pointer;}
+.content{padding:16px; max-width:1400px; width:100%; margin:0 auto;}
+.head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; margin-bottom:14px;}
+.kpi{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:12px 13px;}
+.kpi small{font-size:10px; text-transform:uppercase; color:var(--muted); font-weight:700;}
+.kpi b{display:block; font-family:Sora,sans-serif; font-size:18px; margin-top:4px;}
+.panel{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:14px;}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px;}
+.tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch;}
 table{width:100%; border-collapse:collapse; font-size:12.5px;}
 th,td{padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap;}
-th{font-size:10.8px; text-transform:uppercase; color:var(--muted);}
-.empty{text-align:center; padding:26px; color:var(--muted);}
-.pill{padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:var(--accent-soft); color:var(--accent);}
+th{font-size:10.5px; text-transform:uppercase; color:var(--muted);}
+.empty{text-align:center; padding:24px; color:var(--muted);}
+.pill{padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:var(--accent-soft); color:var(--accent); white-space:nowrap;}
 .pill.ok{background:rgba(30,142,90,.15); color:var(--ok);}
-.pill.bad{background:rgba(217,56,41,.15); color:var(--bad);}
-.modal-bg{position:fixed; inset:0; background:rgba(6,12,22,.6); display:none; place-items:center; z-index:80; padding:16px;}
+.modal-bg{position:fixed; inset:0; background:rgba(6,12,22,.62); display:none; place-items:center; z-index:120; padding:14px;}
 .modal-bg.open{display:grid;}
-.modal{background:var(--card); border:1px solid var(--border); border-radius:14px; width:100%; max-width:540px; max-height:88vh; overflow-y:auto; padding:20px;}
-.fgrid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.modal{background:var(--card); border:1px solid var(--border); border-radius:14px; width:100%; max-width:540px; max-height:90vh; overflow-y:auto; padding:18px;}
+.fgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
 .fgrid .full{grid-column:1/-1;}
-.toast{position:fixed; right:16px; bottom:16px; background:var(--ink); color:#fff; padding:10px 14px; border-radius:8px; font-size:12.5px; z-index:120;}
-@media(max-width:900px){.login-wrap{flex-direction:column;} aside{display:none;} .fgrid{grid-template-columns:1fr;}}
+.toast{position:fixed; right:14px; bottom:14px; left:14px; max-width:420px; margin-left:auto; background:var(--ink); color:#fff; padding:11px 14px; border-radius:10px; font-size:12.5px; z-index:200; box-shadow:0 8px 24px rgba(0,0,0,.25);}
+
+@media(max-width:900px){
+  .login-wrap{flex-direction:column;}
+  .login-left{padding:22px 18px;}
+  .menu-btn{display:inline-flex; align-items:center; justify-content:center;}
+  aside{position:fixed; left:0; top:0; bottom:0; height:100vh; transform:translateX(-100%); box-shadow:0 12px 32px rgba(0,0,0,.35);}
+  aside.open{transform:translateX(0);}
+  .fgrid{grid-template-columns:1fr;}
+  #top-user{display:none;}
+}
 </style>
 </head>
 <body>
@@ -85,10 +96,10 @@ th{font-size:10.8px; text-transform:uppercase; color:var(--muted);}
     <div id="login-brand"></div>
     <div>
       <h1>Fleet, loads, fuel, billing and drivers in one console.</h1>
-      <p>Built for Ganesh Trans with zero sample records—start fresh, add your team, and keep your configuration saved permanently.</p>
+      <p>Works on desktop and mobile with a responsive drawer, zero sample data, and Google Drive sync + pull support.</p>
     </div>
     <div class="login-pills">
-      <span>GST Billing</span><span>Compliance Dates</span><span>Multi-User Roles</span><span>P&amp;L &amp; CSV</span>
+      <span>Mobile Ready</span><span>GST Billing</span><span>Multi-User Roles</span><span>Drive Pull &amp; Sync</span>
     </div>
   </div>
   <div class="login-right">
@@ -96,8 +107,9 @@ th{font-size:10.8px; text-transform:uppercase; color:var(--muted);}
   </div>
 </div>
 
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
 <div class="shell" id="app-shell">
-  <aside>
+  <aside id="sidebar">
     <div id="side-brand" style="padding:6px 10px 12px; color:#fff; border-bottom:1px solid rgba(255,255,255,.1);"></div>
     <div class="nav-sec">Overview</div>
     <button class="nav-btn active" data-v="dashboard" onclick="go('dashboard')">Dashboard</button>
@@ -119,16 +131,18 @@ th{font-size:10.8px; text-transform:uppercase; color:var(--muted);}
     <button class="nav-btn" data-v="users" onclick="go('users')">Users</button>
     <button class="nav-btn" data-v="settings" onclick="go('settings')">Settings &amp; Drive</button>
     <div style="margin-top:auto; padding:10px; font-size:11px; color:#96ABC9; border-top:1px solid rgba(255,255,255,.1);">
-      <div id="sync-label">Local storage (permanent)</div>
+      <div id="sync-label">Local storage</div>
       <button class="btn sm" style="width:100%; margin-top:8px;" onclick="logout()">Sign out</button>
     </div>
   </aside>
   <div class="main">
     <div class="topbar">
+      <button class="menu-btn" onclick="toggleDrawer()" aria-label="Menu">☰</button>
       <strong id="top-title">GANESH TRANS</strong>
       <span class="pill" id="top-badge">LOCAL</span>
       <span id="top-user" style="color:var(--muted); font-size:12px;"></span>
-      <div style="margin-left:auto; display:flex; gap:8px;">
+      <div style="margin-left:auto; display:flex; gap:6px;">
+        <button class="btn sm" onclick="quickPullDrive()" title="Pull latest data from Google Drive">Sync ↓</button>
         <button class="btn sm" onclick="toggleTheme()">Theme</button>
       </div>
     </div>
@@ -144,20 +158,18 @@ th{font-size:10.8px; text-transform:uppercase; color:var(--muted);}
 const DB_KEY = 'ganesh_trans_erp_db_v2';
 const CFG_KEY = 'ganesh_trans_erp_cfg_v2';
 const DRIVE_FOLDER = 'GaneshTransERP';
+const DRIVE_FILE = 'ganesh-trans-erp.json';
 let sessionUser = null, currentView = 'dashboard', chartObj = null, driveToken = null, driveExpiry = 0, driveFolderId = null;
 
 const emptyDB = () => ({
   company: { name: 'Ganesh Trans', gst: '', phone: '', address: '', prefix: 'GT-', logoDataUrl: '' },
-  users: [], // { username, name, role, salt, hash }
-  vehicles: [], drivers: [], attendance: [], clients: [], loads: [],
-  warehouses: [], rented: [], fuel: [], maintenance: [], invoices: [], notifications: []
+  users: [], vehicles: [], drivers: [], attendance: [], clients: [], loads: [],
+  warehouses: [], rented: [], fuel: [], maintenance: [], invoices: [], notifications: [],
+  updatedAt: ''
 });
 
 const defaultCfg = () => ({
-  driveEnabled: false,
-  clientId: '',
-  autoSyncOnSave: true,
-  lastSyncedAt: ''
+  driveEnabled: false, clientId: '', autoSyncOnSave: true, lastSyncedAt: ''
 });
 
 let DB = (() => { try { return Object.assign(emptyDB(), JSON.parse(localStorage.getItem(DB_KEY) || '{}')); } catch { return emptyDB(); } })();
@@ -165,11 +177,20 @@ let CFG = (() => { try { return Object.assign(defaultCfg(), JSON.parse(localStor
 
 const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 const today = () => new Date().toISOString().slice(0,10);
-function toast(msg){ const d=document.createElement('div'); d.className='toast'; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),2800); }
+function toast(msg){ const d=document.createElement('div'); d.className='toast'; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),3000); }
+
+function toggleDrawer(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('drawer-backdrop').classList.toggle('open');
+}
+function closeDrawer(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('drawer-backdrop').classList.remove('open');
+}
 
 function logoHtml(label='GANESH TRANS'){
   if (DB.company.logoDataUrl) {
-    return `<span class="gt-logo"><img src="${DB.company.logoDataUrl}" alt="Logo" style="width:38px;height:38px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;"><span>${label}</span></span>`;
+    return `<span class="gt-logo"><img src="${DB.company.logoDataUrl}" alt="Logo" style="width:36px;height:36px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;"><span>${label}</span></span>`;
   }
   return `<span class="gt-logo">
     <svg viewBox="0 0 48 48" fill="none">
@@ -185,18 +206,20 @@ async function hashPass(pw, salt){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pw));
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-
 async function verifyUser(username, password){
   const u = DB.users.find(x => x.username === username);
   if (!u) return null;
-  const h = await hashPass(password, u.salt);
-  return h === u.hash ? u : null;
+  return (await hashPass(password, u.salt)) === u.hash ? u : null;
 }
 
-async function saveDB(){
+function saveLocalOnly(){
+  DB.updatedAt = new Date().toISOString();
   localStorage.setItem(DB_KEY, JSON.stringify(DB));
+}
+async function saveDB(){
+  saveLocalOnly();
   if (CFG.driveEnabled && CFG.autoSyncOnSave && CFG.clientId && driveToken && Date.now() < driveExpiry - 30000) {
-    try { await syncDriveNow(true); } catch { setSyncLabel('Drive token expired — reconnect in Settings'); }
+    try { await syncDriveNow(true); } catch { setSyncLabel('Drive session expired — tap Sync ↓'); }
   }
 }
 function saveCFG(){ localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); }
@@ -205,23 +228,26 @@ function setSyncLabel(txt){ const el = document.getElementById('sync-label'); if
 function renderAuth(){
   document.getElementById('login-brand').innerHTML = logoHtml((DB.company.name || 'GANESH TRANS').toUpperCase());
   const card = document.getElementById('auth-card');
+  const canRestoreFromDrive = !!(CFG.driveEnabled && CFG.clientId);
   if (!DB.users.length) {
     card.innerHTML = `
       <h2 style="margin-bottom:4px;">Create Admin Account</h2>
-      <p style="color:var(--muted); font-size:12.5px; margin-bottom:14px;">First-time setup only. After this, relogin asks directly for username and password.</p>
+      <p style="color:var(--muted); font-size:12.5px; margin-bottom:14px;">First-time setup on this device. Already have data in Google Drive? Restore it first.</p>
       <div class="field"><label>Company Name</label><input id="setup-co" value="${DB.company.name || 'Ganesh Trans'}"></div>
       <div class="field"><label>Your Name</label><input id="setup-name" placeholder="Ganesh"></div>
       <div class="field"><label>Username</label><input id="setup-user" placeholder="admin"></div>
       <div class="field"><label>Password (min 4 chars)</label><input id="setup-pass" type="password"></div>
       <button class="btn primary" style="width:100%;" onclick="initAdmin()">Create &amp; Enter</button>
+      ${canRestoreFromDrive ? `<button class="btn navy" style="width:100%; margin-top:8px;" onclick="connectAndPull(true)">Restore Backup from Google Drive</button>` : ''}
     `;
   } else {
     card.innerHTML = `
       <h2 style="margin-bottom:4px;">Sign in</h2>
-      <p style="color:var(--muted); font-size:12.5px; margin-bottom:16px;">${DB.company.name || 'Ganesh Trans'} ERP</p>
+      <p style="color:var(--muted); font-size:12.5px; margin-bottom:14px;">${DB.company.name || 'Ganesh Trans'} ERP</p>
       <div class="field"><label>Username</label><input id="login-user" autocomplete="username"></div>
       <div class="field"><label>Password</label><input id="login-pass" type="password" autocomplete="current-password"></div>
       <button class="btn primary" style="width:100%;" onclick="doLogin()">Sign in</button>
+      ${canRestoreFromDrive ? `<button class="btn" style="width:100%; margin-top:8px;" onclick="connectAndPull(true)">Pull Latest from Google Drive</button>` : ''}
     `;
   }
 }
@@ -251,6 +277,7 @@ async function doLogin(){
 
 function logout(){
   sessionUser = null;
+  closeDrawer();
   document.getElementById('app-shell').classList.remove('active');
   document.getElementById('auth-screen').style.display = 'flex';
   renderAuth();
@@ -259,17 +286,28 @@ function logout(){
 function enterApp(){
   document.getElementById('auth-screen').style.display = 'none';
   document.getElementById('app-shell').classList.add('active');
-  document.getElementById('side-brand').innerHTML = logoHtml((DB.company.name || 'GANESH TRANS').toUpperCase());
-  document.getElementById('top-title').textContent = (DB.company.name || 'GANESH TRANS').toUpperCase();
-  document.getElementById('top-badge').textContent = CFG.driveEnabled ? 'DRIVE CONFIGURED' : 'LOCAL';
-  document.getElementById('top-user').textContent = `${sessionUser.name} (${sessionUser.role})`;
-  setSyncLabel(CFG.driveEnabled ? (driveToken ? 'Drive connected' : 'Drive saved (reconnect to sync)') : 'Local storage (permanent)');
+  updateHeaderBranding();
   go(currentView);
 }
 
+function updateHeaderBranding(){
+  const hasActiveDrive = !!(CFG.driveEnabled && driveToken && Date.now() < driveExpiry - 30000);
+  document.getElementById('side-brand').innerHTML = logoHtml((DB.company.name || 'GANESH TRANS').toUpperCase());
+  document.getElementById('top-title').textContent = (DB.company.name || 'GANESH TRANS').toUpperCase();
+  const badge = document.getElementById('top-badge');
+  if (hasActiveDrive) { badge.textContent = 'DRIVE SYNCED'; badge.className = 'pill ok'; }
+  else if (CFG.driveEnabled) { badge.textContent = 'DRIVE (TAP SYNC ↓)'; badge.className = 'pill'; }
+  else { badge.textContent = 'LOCAL'; badge.className = 'pill'; }
+  if (sessionUser) document.getElementById('top-user').textContent = `${sessionUser.name} (${sessionUser.role})`;
+  setSyncLabel(hasActiveDrive ? 'Synced to Google Drive' : (CFG.driveEnabled ? 'Drive saved — tap Sync ↓ to connect' : 'Local storage'));
+}
+
 function go(v){
-  const roleRestricted = sessionUser.role === 'driver' && !['attendance','notifications'].includes(v);
-  if (roleRestricted) { toast('Driver role only has Attendance & Notifications.'); v = 'attendance'; }
+  closeDrawer();
+  if (sessionUser?.role === 'driver' && !['attendance','notifications'].includes(v)) {
+    toast('Driver role only has Attendance & Notifications.');
+    v = 'attendance';
+  }
   currentView = v;
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.v === v));
   const el = document.getElementById('content');
@@ -296,7 +334,7 @@ function rDashboard(el){
   const onTrip = DB.vehicles.filter(v=>v.status==='On Trip').length;
   const dueInv = DB.invoices.filter(i=>i.status!=='Paid').reduce((s,i)=>s + (Number(i.total||0)-Number(i.paid||0)), 0);
   el.innerHTML = `
-    <div class="head"><div><h1>Dashboard</h1><p style="color:var(--muted);font-size:12px;">Live totals from your records</p></div><button class="btn primary" onclick="openLoadModal()">+ New Load</button></div>
+    <div class="head"><div><h1>Dashboard</h1><p style="color:var(--muted);font-size:12px;">${DB.updatedAt ? 'Last saved: '+new Date(DB.updatedAt).toLocaleString() : 'Empty workspace — add records to begin'}</p></div><button class="btn primary" onclick="openLoadModal()">+ New Load</button></div>
     <div class="kpis">
       <div class="kpi"><small>Vehicles</small><b>${DB.vehicles.length}</b></div>
       <div class="kpi"><small>On Trip</small><b>${onTrip}</b></div>
@@ -307,7 +345,7 @@ function rDashboard(el){
       <div class="kpi"><small>Net P&amp;L</small><b style="color:${f.net>=0?'var(--ok)':'var(--bad)'}">${money(f.net)}</b></div>
       <div class="kpi"><small>Pending Due</small><b>${money(dueInv)}</b></div>
     </div>
-    <div class="panel"><h3 style="margin-bottom:10px;">Revenue vs Expense Breakdown</h3><div style="height:240px;"><canvas id="cDash"></canvas></div></div>
+    <div class="panel"><h3 style="margin-bottom:10px;">Revenue vs Expense Breakdown</h3><div style="height:230px;"><canvas id="cDash"></canvas></div></div>
   `;
   if (chartObj) chartObj.destroy();
   chartObj = new Chart(document.getElementById('cDash'), {
@@ -320,7 +358,6 @@ function rDashboard(el){
 function simpleTable(title, actionHtml, headers, rows){
   return `<div class="head"><h1>${title}</h1>${actionHtml||''}</div><div class="panel"><div class="tbl-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${headers.length}" class="empty">No records yet.</td></tr>`}</tbody></table></div></div>`;
 }
-
 function openModal(title, fields, onSave){
   const box = document.getElementById('modal-box');
   box.innerHTML = `<h3 style="margin-bottom:12px;">${title}</h3><div class="fgrid">${fields.map(f=>`<div class="field ${f.full?'full':''}"><label>${f.label}</label>${f.type==='select'?`<select id="${f.id}">${f.opts.map(o=>`<option ${o===f.val?'selected':''}>${o}</option>`).join('')}</select>`:`<input id="${f.id}" type="${f.type||'text'}" value="${f.val||''}">`}</div>`).join('')}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="m-save">Save</button></div>`;
@@ -331,13 +368,13 @@ function closeModal(){ document.getElementById('modal-bg').classList.remove('ope
 
 function rVehicles(el){
   el.innerHTML = simpleTable('Vehicles', `<button class="btn primary" onclick="addVehicle()">+ Add Vehicle</button>`,
-    ['Number','Type','Capacity','Insurance Exp','Fitness Exp','Status',''],
+    ['Number','Type','Capacity','Insurance','Fitness','Status',''],
     DB.vehicles.map((v,i)=>`<tr><td class="mono"><b>${v.number}</b></td><td>${v.type}</td><td>${v.cap}</td><td>${v.ins||'-'}</td><td>${v.fit||'-'}</td><td><span class="pill">${v.status}</span></td><td><button class="btn danger sm" onclick="delRec('vehicles',${i})">Delete</button></td></tr>`)
   );
 }
 function addVehicle(){
   openModal('Add Vehicle', [
-    {id:'v-no',label:'Vehicle No',val:''},{id:'v-type',label:'Type',type:'select',opts:['Open Truck','Container Trailer','Mini Truck','Tanker'],val:'Open Truck'},
+    {id:'v-no',label:'Vehicle No'},{id:'v-type',label:'Type',type:'select',opts:['Open Truck','Container Trailer','Mini Truck','Tanker'],val:'Open Truck'},
     {id:'v-cap',label:'Capacity',val:'25 T'},{id:'v-status',label:'Status',type:'select',opts:['Available','On Trip','Maintenance','Breakdown'],val:'Available'},
     {id:'v-ins',label:'Insurance Expiry',type:'date'},{id:'v-fit',label:'Fitness Expiry',type:'date'}
   ], async ()=>{
@@ -363,8 +400,7 @@ function addDriver(){
 
 function rAttendance(el){
   const d = today();
-  el.innerHTML = simpleTable(`Driver Attendance (${d})`, '',
-    ['Driver','Today','Mark'],
+  el.innerHTML = simpleTable(`Driver Attendance (${d})`, '', ['Driver','Today','Mark'],
     DB.drivers.map(dr=>{
       const rec = DB.attendance.find(a=>a.driver===dr.name && a.date===d);
       return `<tr><td><b>${dr.name}</b></td><td>${rec?`<span class="pill ok">${rec.status}</span>`:'Unmarked'}</td><td><button class="btn sm" onclick="markAtt('${dr.name}','${d}','Present')">Present</button> <button class="btn sm" onclick="markAtt('${dr.name}','${d}','Absent')">Absent</button> <button class="btn sm" onclick="markAtt('${dr.name}','${d}','Leave')">Leave</button></td></tr>`;
@@ -501,23 +537,14 @@ function rPnL(el){
     <tr><td><b>Net Profit / (Loss)</b></td><td style="color:${f.net>=0?'var(--ok)':'var(--bad)'}"><b>${money(f.net)}</b></td></tr>
   </tbody></table></div>`;
 }
-
 function rReports(el){
-  const packs = [
-    ['vehicles', ['number','type','cap','status']],
-    ['drivers', ['name','phone','lic','status']],
-    ['clients', ['company','gst','phone','terms']],
-    ['loads', ['date','client','route','freight','status']],
-    ['invoices', ['id','date','client','total','paid','status']],
-    ['fuel', ['date','vehicle','liters','amount','odo']]
-  ];
+  const packs = [['vehicles',['number','type','cap','status']],['drivers',['name','phone','lic','status']],['clients',['company','gst','phone','terms']],['loads',['date','client','route','freight','status']],['invoices',['id','date','client','total','paid','status']],['fuel',['date','vehicle','liters','amount','odo']]];
   el.innerHTML = `<div class="head"><h1>Reports (CSV)</h1></div><div class="grid2">${packs.map(([k,cols])=>`<div class="panel"><h3>${k.toUpperCase()}</h3><p style="color:var(--muted);margin:6px 0 10px;">${DB[k].length} rows</p><button class="btn navy" onclick="exportCsv('${k}',${JSON.stringify(cols)})">Download CSV</button></div>`).join('')}</div>`;
 }
 function exportCsv(key, cols){
   const csv = [cols.join(','), ...DB[key].map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = `${key}.csv`; a.click();
 }
-
 function rNotifications(el){
   const alerts = [];
   DB.vehicles.forEach(v=>{ if(v.ins && v.ins<=today()) alerts.push(`Insurance expired/due: ${v.number} (${v.ins})`); if(v.fit && v.fit<=today()) alerts.push(`Fitness expired/due: ${v.number} (${v.fit})`); });
@@ -525,7 +552,6 @@ function rNotifications(el){
   DB.invoices.filter(i=>i.status!=='Paid').forEach(i=>alerts.push(`Pending invoice ${i.id} — ${i.client} (${money(i.total-i.paid)})`));
   el.innerHTML = simpleTable('Notifications', '', ['Alert'], alerts.map(a=>`<tr><td>${a}</td></tr>`));
 }
-
 function rUsers(el){
   if (sessionUser.role !== 'admin') return el.innerHTML = `<div class="panel empty">Only admins can manage users.</div>`;
   el.innerHTML = simpleTable('Users', `<button class="btn primary" onclick="addUserModal()">+ Add User</button>`,
@@ -534,11 +560,7 @@ function rUsers(el){
   );
 }
 function addUserModal(){
-  openModal('Add User', [
-    {id:'u-n',label:'Full Name'},{id:'u-u',label:'Username'},
-    {id:'u-r',label:'Role',type:'select',opts:['admin','manager','accountant','dispatcher','driver'],val:'dispatcher'},
-    {id:'u-p',label:'Password',type:'password'}
-  ], async ()=>{
+  openModal('Add User', [{id:'u-n',label:'Full Name'},{id:'u-u',label:'Username'},{id:'u-r',label:'Role',type:'select',opts:['admin','manager','accountant','dispatcher','driver'],val:'dispatcher'},{id:'u-p',label:'Password',type:'password'}], async ()=>{
     const name = document.getElementById('u-n').value.trim(), username = document.getElementById('u-u').value.trim(), pass = document.getElementById('u-p').value;
     if(!name||!username||pass.length<4) return toast('Fill all fields (4+ char password).');
     if(DB.users.some(x=>x.username===username)) return toast('Username already exists.');
@@ -561,14 +583,15 @@ function rSettings(el){
         <button class="btn navy" onclick="saveProfile()">Save Profile</button>
       </div>
       <div class="panel">
-        <h3 style="margin-bottom:10px;">Google Drive Backup (Protected)</h3>
-        <p style="color:var(--muted);font-size:12px;margin-bottom:10px;">Saved permanently until edited. Changing or saving Drive settings requires your username &amp; password.</p>
+        <h3 style="margin-bottom:10px;">Google Drive Cross-Device Sync</h3>
+        <p style="color:var(--muted);font-size:12px;margin-bottom:10px;">Last synced: <b>${CFG.lastSyncedAt ? new Date(CFG.lastSyncedAt).toLocaleString() : 'Never'}</b>. Changing Drive settings requires your password.</p>
         <div class="field"><label>Google OAuth Client ID</label><input id="d-cid" value="${CFG.clientId||''}" placeholder="xxxx.apps.googleusercontent.com"></div>
-        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:10px;"><input type="checkbox" id="d-en" ${CFG.driveEnabled?'checked':''}> Enable Google Drive sync</label>
-        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:12px;"><input type="checkbox" id="d-auto" ${CFG.autoSyncOnSave?'checked':''}> Auto-sync on every save</label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:8px;"><input type="checkbox" id="d-en" ${CFG.driveEnabled?'checked':''}> Enable Google Drive sync</label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:12px;"><input type="checkbox" id="d-auto" ${CFG.autoSyncOnSave?'checked':''}> Auto-push on save</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn primary" onclick="guardedDriveAction('save')">Verify Password &amp; Save</button>
-          <button class="btn navy" onclick="guardedDriveAction('connect')">Verify Password &amp; Connect</button>
+          <button class="btn primary" onclick="guardedDriveAction('save')">Verify &amp; Save Config</button>
+          <button class="btn navy" onclick="connectAndPull(false)">Connect &amp; Pull Drive</button>
+          <button class="btn" onclick="pushDriveManual()">Push Now ↑</button>
           <button class="btn" onclick="exportBackup()">Export JSON</button>
         </div>
       </div>
@@ -594,21 +617,21 @@ function guardedDriveAction(mode){
   const enabled = document.getElementById('d-en').checked;
   const autoSync = document.getElementById('d-auto').checked;
   openModal('Security Check — Confirm Credentials', [
-    {id:'g-u',label:'Username',val:sessionUser.username},
+    {id:'g-u',label:'Username',val:sessionUser?.username||''},
     {id:'g-p',label:'Password',type:'password'}
   ], async ()=>{
     const ok = await verifyUser(document.getElementById('g-u').value.trim(), document.getElementById('g-p').value);
     if (!ok) return toast('Verification failed.');
     CFG.clientId = cid; CFG.driveEnabled = enabled; CFG.autoSyncOnSave = autoSync;
-    saveCFG(); closeModal();
-    document.getElementById('top-badge').textContent = CFG.driveEnabled ? 'DRIVE CONFIGURED' : 'LOCAL';
-    if (mode === 'connect' && CFG.driveEnabled && CFG.clientId) connectDrive();
-    else toast('Drive settings saved permanently.');
+    saveCFG(); closeModal(); updateHeaderBranding();
+    if (mode === 'connect' && CFG.driveEnabled && CFG.clientId) connectAndPull(false);
+    else toast('Drive config saved on this device.');
   });
 }
 
-function connectDrive(){
-  if (!window.google?.accounts?.oauth2) return toast('Google sign-in script unavailable.');
+function requestDriveToken(cb){
+  if (!CFG.clientId) return toast('Enter Google OAuth Client ID in Settings & Drive first.');
+  if (!window.google?.accounts?.oauth2) return toast('Google sign-in script not ready yet.');
   const client = google.accounts.oauth2.initTokenClient({
     client_id: CFG.clientId,
     scope: 'https://www.googleapis.com/auth/drive.file',
@@ -616,50 +639,112 @@ function connectDrive(){
       if (!resp?.access_token) return toast('Drive sign-in cancelled.');
       driveToken = resp.access_token;
       driveExpiry = Date.now() + (Number(resp.expires_in || 3600) * 1000);
-      await syncDriveNow(false);
-      toast('Connected & synced to Google Drive.');
+      CFG.driveEnabled = true;
+      saveCFG();
+      updateHeaderBranding();
+      await cb();
     }
   });
   client.requestAccessToken({ prompt: '' });
 }
 
+function quickPullDrive(){
+  if (!CFG.driveEnabled || !CFG.clientId) return go('settings');
+  connectAndPull(false);
+}
+
+function connectAndPull(fromAuthScreen){
+  requestDriveToken(async () => {
+    try {
+      const remote = await pullDriveState();
+      if (remote && Array.isArray(remote.users) && remote.users.length) {
+        const localTime = Date.parse(DB.updatedAt || 0) || 0;
+        const remoteTime = Date.parse(remote.updatedAt || 0) || 0;
+        if (fromAuthScreen || remoteTime >= localTime || DB.vehicles.length === 0) {
+          DB = Object.assign(emptyDB(), remote);
+          saveLocalOnly();
+          toast('Pulled latest data from Google Drive.');
+          if (fromAuthScreen) renderAuth(); else enterApp();
+          return;
+        }
+      }
+      await syncDriveNow(false);
+      if (!fromAuthScreen) enterApp();
+    } catch (e) {
+      toast('Drive sync failed: ' + e.message);
+    }
+  });
+}
+
+function pushDriveManual(){
+  if (driveToken && Date.now() < driveExpiry - 30000) syncDriveNow(false).catch(e=>toast('Push failed: '+e.message));
+  else requestDriveToken(() => syncDriveNow(false));
+}
+
 async function driveApi(url, opts={}){
   const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({}, opts.headers||{}, { Authorization: 'Bearer ' + driveToken }) }));
-  if (!r.ok) throw new Error(r.status);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 }
 
-async function syncDriveNow(silent){
-  if (!driveFolderId) {
-    const q = encodeURIComponent(`name='${DRIVE_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
-    const f = await driveApi(`https://www.googleapis.com/drive/v3/files?q=${q}`);
-    if (f.files?.length) driveFolderId = f.files[0].id;
-    else {
-      const c = await driveApi('https://www.googleapis.com/drive/v3/files', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:DRIVE_FOLDER,mimeType:'application/vnd.google-apps.folder'}) });
-      driveFolderId = c.id;
-    }
+async function ensureDriveFolder(){
+  if (driveFolderId) return driveFolderId;
+  const q = encodeURIComponent(`name='${DRIVE_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const f = await driveApi(`https://www.googleapis.com/drive/v3/files?q=${q}`);
+  if (f.files?.length) driveFolderId = f.files[0].id;
+  else {
+    const c = await driveApi('https://www.googleapis.com/drive/v3/files', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:DRIVE_FOLDER,mimeType:'application/vnd.google-apps.folder'})
+    });
+    driveFolderId = c.id;
   }
-  const qf = encodeURIComponent(`name='ganesh-trans-erp.json' and '${driveFolderId}' in parents and trashed=false`);
+  return driveFolderId;
+}
+
+async function pullDriveState(){
+  const folderId = await ensureDriveFolder();
+  const qf = encodeURIComponent(`name='${DRIVE_FILE}' and '${folderId}' in parents and trashed=false`);
+  const ex = await driveApi(`https://www.googleapis.com/drive/v3/files?q=${qf}&fields=files(id,modifiedTime)`);
+  if (!ex.files?.length) return null;
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${ex.files[0].id}?alt=media`, {
+    headers: { Authorization: 'Bearer ' + driveToken }
+  });
+  if (!res.ok) throw new Error('Download HTTP ' + res.status);
+  return res.json();
+}
+
+async function syncDriveNow(silent){
+  const folderId = await ensureDriveFolder();
+  const qf = encodeURIComponent(`name='${DRIVE_FILE}' and '${folderId}' in parents and trashed=false`);
   const ex = await driveApi(`https://www.googleapis.com/drive/v3/files?q=${qf}`);
+  DB.updatedAt = new Date().toISOString();
+  localStorage.setItem(DB_KEY, JSON.stringify(DB));
   const body = JSON.stringify(DB);
   if (ex.files?.length) {
-    await fetch(`https://www.googleapis.com/upload/drive/v3/files/${ex.files[0].id}?uploadType=media`, { method:'PATCH', headers:{Authorization:'Bearer '+driveToken,'Content-Type':'application/json'}, body });
+    const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${ex.files[0].id}?uploadType=media`, {
+      method:'PATCH', headers:{Authorization:'Bearer '+driveToken,'Content-Type':'application/json'}, body
+    });
+    if (!r.ok) throw new Error('Upload HTTP ' + r.status);
   } else {
     const b = 'gt' + Date.now();
-    const mp = `--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:'ganesh-trans-erp.json',parents:[driveFolderId]})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
-    await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', { method:'POST', headers:{Authorization:'Bearer '+driveToken,'Content-Type':`multipart/related; boundary=${b}`}, body:mp });
+    const mp = `--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:DRIVE_FILE,parents:[folderId]})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
+    const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+      method:'POST', headers:{Authorization:'Bearer '+driveToken,'Content-Type':`multipart/related; boundary=${b}`}, body:mp
+    });
+    if (!r.ok) throw new Error('Create HTTP ' + r.status);
   }
-  CFG.lastSyncedAt = new Date().toISOString(); saveCFG();
-  setSyncLabel('Synced to Google Drive');
-  if (!silent) toast('Backed up to Drive.');
+  CFG.lastSyncedAt = DB.updatedAt;
+  saveCFG();
+  updateHeaderBranding();
+  if (!silent) toast('Synced to Google Drive.');
 }
 
 function exportBackup(){
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({company:DB.company,records:DB},null,2)],{type:'application/json'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));
   a.download = 'ganesh-trans-backup.json'; a.click();
 }
-
 async function delRec(key, i){ DB[key].splice(i,1); await saveDB(); go(currentView); toast('Deleted.'); }
 function toggleTheme(){ document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; }
 
