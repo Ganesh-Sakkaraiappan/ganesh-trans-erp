@@ -34,7 +34,10 @@ button,input,select{font-family:Inter,sans-serif;}
 .login-pills{display:flex; gap:8px; flex-wrap:wrap;}
 .login-pills span{border:1px solid rgba(255,255,255,.18); padding:6px 12px; border-radius:999px; font-size:12px; color:#DCE7F5;}
 .login-right{flex:.9; display:grid; place-items:center; padding:20px; background:var(--canvas);}
-.card{width:100%; max-width:410px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px;}
+.card{width:100%; max-width:420px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px;}
+.auth-tabs{display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--canvas); padding:4px; border-radius:10px; border:1px solid var(--border); margin-bottom:16px;}
+.auth-tab{padding:8px; border:0; border-radius:7px; background:transparent; color:var(--muted); font-weight:700; font-size:12.5px; cursor:pointer;}
+.auth-tab.active{background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.08);}
 .field{margin-bottom:12px;}
 .field label{display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px;}
 .field input,.field select{width:100%; padding:10px 11px; border:1px solid var(--border); border-radius:8px; background:var(--canvas); color:var(--text); font-size:14px;}
@@ -43,6 +46,7 @@ button,input,select{font-family:Inter,sans-serif;}
 .btn.navy{background:var(--ink); border-color:var(--ink); color:#fff;}
 .btn.danger{background:var(--bad); border-color:var(--bad); color:#fff;}
 .btn.sm{padding:6px 10px; font-size:11.5px;}
+.hint{font-size:11.5px; color:var(--muted); line-height:1.45;}
 
 /* Shell + Mobile Drawer */
 .shell{display:none; min-height:100vh;}
@@ -96,10 +100,10 @@ th{font-size:10.5px; text-transform:uppercase; color:var(--muted);}
     <div id="login-brand"></div>
     <div>
       <h1>Fleet, loads, fuel, billing and drivers in one console.</h1>
-      <p>Works on desktop and mobile with a responsive drawer, zero sample data, and Google Drive sync + pull support.</p>
+      <p>Sign in with your account and pull from Google Drive on any device—no need to recreate your account on your phone.</p>
     </div>
     <div class="login-pills">
-      <span>Mobile Ready</span><span>GST Billing</span><span>Multi-User Roles</span><span>Drive Pull &amp; Sync</span>
+      <span>Mobile Ready</span><span>Sign In / Create</span><span>Drive Restore</span><span>GST Billing</span>
     </div>
   </div>
   <div class="login-right">
@@ -142,7 +146,8 @@ th{font-size:10.5px; text-transform:uppercase; color:var(--muted);}
       <span class="pill" id="top-badge">LOCAL</span>
       <span id="top-user" style="color:var(--muted); font-size:12px;"></span>
       <div style="margin-left:auto; display:flex; gap:6px;">
-        <button class="btn sm" onclick="quickPullDrive()" title="Pull latest data from Google Drive">Sync ↓</button>
+        <button class="btn sm" onclick="quickPullDrive()" title="Pull latest data from Google Drive">Pull ↓</button>
+        <button class="btn sm" onclick="pushDriveManual()" title="Push local data to Google Drive">Push ↑</button>
         <button class="btn sm" onclick="toggleTheme()">Theme</button>
       </div>
     </div>
@@ -160,6 +165,7 @@ const CFG_KEY = 'ganesh_trans_erp_cfg_v2';
 const DRIVE_FOLDER = 'GaneshTransERP';
 const DRIVE_FILE = 'ganesh-trans-erp.json';
 let sessionUser = null, currentView = 'dashboard', chartObj = null, driveToken = null, driveExpiry = 0, driveFolderId = null;
+let authTab = 'signin';
 
 const emptyDB = () => ({
   company: { name: 'Ganesh Trans', gst: '', phone: '', address: '', prefix: 'GT-', logoDataUrl: '' },
@@ -177,7 +183,7 @@ let CFG = (() => { try { return Object.assign(defaultCfg(), JSON.parse(localStor
 
 const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 const today = () => new Date().toISOString().slice(0,10);
-function toast(msg){ const d=document.createElement('div'); d.className='toast'; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),3000); }
+function toast(msg){ const d=document.createElement('div'); d.className='toast'; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),3200); }
 
 function toggleDrawer(){
   document.getElementById('sidebar').classList.toggle('open');
@@ -219,45 +225,79 @@ function saveLocalOnly(){
 async function saveDB(){
   saveLocalOnly();
   if (CFG.driveEnabled && CFG.autoSyncOnSave && CFG.clientId && driveToken && Date.now() < driveExpiry - 30000) {
-    try { await syncDriveNow(true); } catch { setSyncLabel('Drive session expired — tap Sync ↓'); }
+    try { await syncDriveNow(true); } catch { setSyncLabel('Drive session expired — tap Push ↑'); }
   }
 }
 function saveCFG(){ localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); }
 function setSyncLabel(txt){ const el = document.getElementById('sync-label'); if (el) el.textContent = txt; }
 
+function switchAuthTab(tab){
+  authTab = tab;
+  renderAuth();
+}
+
 function renderAuth(){
   document.getElementById('login-brand').innerHTML = logoHtml((DB.company.name || 'GANESH TRANS').toUpperCase());
+  const hasLocalUsers = DB.users.length > 0;
+  if (!hasLocalUsers && authTab === 'signin') authTab = 'create';
+
   const card = document.getElementById('auth-card');
-  const canRestoreFromDrive = !!(CFG.driveEnabled && CFG.clientId);
-  if (!DB.users.length) {
+  const tabsHtml = `
+    <div class="auth-tabs">
+      <button class="auth-tab ${authTab==='signin'?'active':''}" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="auth-tab ${authTab==='create'?'active':''}" onclick="switchAuthTab('create')">Create Account</button>
+    </div>
+  `;
+
+  if (authTab === 'signin') {
     card.innerHTML = `
+      ${tabsHtml}
+      <h2 style="margin-bottom:4px;">Sign in</h2>
+      <p class="hint" style="margin-bottom:14px;">${hasLocalUsers ? `${DB.company.name || 'Ganesh Trans'} ERP` : 'No account on this phone yet. Restore from Google Drive or switch to Create Account.'}</p>
+      <div class="field"><label>Username</label><input id="login-user" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="login-pass" type="password" autocomplete="current-password"></div>
+      <div class="field">
+        <label>Google OAuth Client ID (saved on this device)</label>
+        <input id="auth-cid" value="${CFG.clientId||''}" placeholder="xxxx.apps.googleusercontent.com">
+      </div>
+      <button class="btn primary" style="width:100%;" onclick="doLogin(false)">Sign In</button>
+      <button class="btn navy" style="width:100%; margin-top:8px;" onclick="loginAndPullDrive()">Sign In &amp; Pull Drive Data</button>
+      <button class="btn" style="width:100%; margin-top:8px;" onclick="restoreOnlyFromDrive()">Restore Backup from Drive (New Device)</button>
+    `;
+  } else {
+    card.innerHTML = `
+      ${tabsHtml}
       <h2 style="margin-bottom:4px;">Create Admin Account</h2>
-      <p style="color:var(--muted); font-size:12.5px; margin-bottom:14px;">First-time setup on this device. Already have data in Google Drive? Restore it first.</p>
+      <p class="hint" style="margin-bottom:14px;">Only do this once for your company. On phones/other browsers, use <b>Sign In</b> or <b>Restore Backup from Drive</b>.</p>
       <div class="field"><label>Company Name</label><input id="setup-co" value="${DB.company.name || 'Ganesh Trans'}"></div>
       <div class="field"><label>Your Name</label><input id="setup-name" placeholder="Ganesh"></div>
       <div class="field"><label>Username</label><input id="setup-user" placeholder="admin"></div>
       <div class="field"><label>Password (min 4 chars)</label><input id="setup-pass" type="password"></div>
+      <div class="field"><label>Google OAuth Client ID (optional)</label><input id="auth-cid" value="${CFG.clientId||''}" placeholder="xxxx.apps.googleusercontent.com"></div>
       <button class="btn primary" style="width:100%;" onclick="initAdmin()">Create &amp; Enter</button>
-      ${canRestoreFromDrive ? `<button class="btn navy" style="width:100%; margin-top:8px;" onclick="connectAndPull(true)">Restore Backup from Google Drive</button>` : ''}
-    `;
-  } else {
-    card.innerHTML = `
-      <h2 style="margin-bottom:4px;">Sign in</h2>
-      <p style="color:var(--muted); font-size:12.5px; margin-bottom:14px;">${DB.company.name || 'Ganesh Trans'} ERP</p>
-      <div class="field"><label>Username</label><input id="login-user" autocomplete="username"></div>
-      <div class="field"><label>Password</label><input id="login-pass" type="password" autocomplete="current-password"></div>
-      <button class="btn primary" style="width:100%;" onclick="doLogin()">Sign in</button>
-      ${canRestoreFromDrive ? `<button class="btn" style="width:100%; margin-top:8px;" onclick="connectAndPull(true)">Pull Latest from Google Drive</button>` : ''}
     `;
   }
 }
 
+function saveClientIdFromAuth(){
+  const el = document.getElementById('auth-cid');
+  if (!el) return;
+  const cid = el.value.trim();
+  if (cid) {
+    CFG.clientId = cid;
+    CFG.driveEnabled = true;
+    saveCFG();
+  }
+}
+
 async function initAdmin(){
+  saveClientIdFromAuth();
   const co = document.getElementById('setup-co').value.trim() || 'Ganesh Trans';
   const name = document.getElementById('setup-name').value.trim() || 'Administrator';
   const username = document.getElementById('setup-user').value.trim();
   const pass = document.getElementById('setup-pass').value;
   if (!username || pass.length < 4) return toast('Enter a username and 4+ char password.');
+  if (DB.users.some(u=>u.username===username)) return toast('Username already exists. Use Sign In.');
   const salt = crypto.randomUUID();
   DB.company.name = co;
   DB.users.push({ username, name, role: 'admin', salt, hash: await hashPass(pass, salt) });
@@ -266,17 +306,71 @@ async function initAdmin(){
   enterApp();
 }
 
-async function doLogin(){
+async function doLogin(silentAfterPull){
+  saveClientIdFromAuth();
   const u = document.getElementById('login-user').value.trim();
   const p = document.getElementById('login-pass').value;
   const found = await verifyUser(u, p);
-  if (!found) return toast('Invalid username or password.');
+  if (!found) {
+    if (!silentAfterPull) toast('Invalid username or password (or restore from Drive first).');
+    return false;
+  }
   sessionUser = found;
   enterApp();
+  return true;
+}
+
+function loginAndPullDrive(){
+  saveClientIdFromAuth();
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  requestDriveToken(async () => {
+    try {
+      const remote = await pullDriveState();
+      if (remote && Array.isArray(remote.users) && remote.users.length) {
+        DB = Object.assign(emptyDB(), remote);
+        saveLocalOnly();
+        const found = await verifyUser(u, p);
+        if (found) {
+          sessionUser = found;
+          enterApp();
+          toast('Signed in & pulled latest Drive data.');
+          return;
+        }
+        renderAuth();
+        toast('Drive data restored. Enter your password to sign in.');
+      } else {
+        toast('No backup file found in Drive yet.');
+        await doLogin(false);
+      }
+    } catch (e) {
+      toast('Drive pull failed: ' + e.message);
+    }
+  });
+}
+
+function restoreOnlyFromDrive(){
+  saveClientIdFromAuth();
+  requestDriveToken(async () => {
+    try {
+      const remote = await pullDriveState();
+      if (!remote || !Array.isArray(remote.users) || !remote.users.length) {
+        return toast('No backup found in Google Drive.');
+      }
+      DB = Object.assign(emptyDB(), remote);
+      saveLocalOnly();
+      authTab = 'signin';
+      renderAuth();
+      toast('Backup restored from Drive. Now enter your username & password.');
+    } catch (e) {
+      toast('Restore failed: ' + e.message);
+    }
+  });
 }
 
 function logout(){
   sessionUser = null;
+  authTab = DB.users.length ? 'signin' : 'create';
   closeDrawer();
   document.getElementById('app-shell').classList.remove('active');
   document.getElementById('auth-screen').style.display = 'flex';
@@ -296,10 +390,10 @@ function updateHeaderBranding(){
   document.getElementById('top-title').textContent = (DB.company.name || 'GANESH TRANS').toUpperCase();
   const badge = document.getElementById('top-badge');
   if (hasActiveDrive) { badge.textContent = 'DRIVE SYNCED'; badge.className = 'pill ok'; }
-  else if (CFG.driveEnabled) { badge.textContent = 'DRIVE (TAP SYNC ↓)'; badge.className = 'pill'; }
+  else if (CFG.driveEnabled) { badge.textContent = 'DRIVE (TAP PULL ↓)'; badge.className = 'pill'; }
   else { badge.textContent = 'LOCAL'; badge.className = 'pill'; }
   if (sessionUser) document.getElementById('top-user').textContent = `${sessionUser.name} (${sessionUser.role})`;
-  setSyncLabel(hasActiveDrive ? 'Synced to Google Drive' : (CFG.driveEnabled ? 'Drive saved — tap Sync ↓ to connect' : 'Local storage'));
+  setSyncLabel(hasActiveDrive ? 'Synced to Google Drive' : (CFG.driveEnabled ? 'Drive saved — tap Pull ↓ to sync' : 'Local storage'));
 }
 
 function go(v){
@@ -380,7 +474,7 @@ function addVehicle(){
   ], async ()=>{
     const number = document.getElementById('v-no').value.trim(); if(!number) return toast('Enter vehicle number.');
     DB.vehicles.unshift({number, type:document.getElementById('v-type').value, cap:document.getElementById('v-cap').value, status:document.getElementById('v-status').value, ins:document.getElementById('v-ins').value, fit:document.getElementById('v-fit').value});
-    await saveDB(); closeModal(); go('vehicles');
+    await saveDB(); closeModal(); go('vehicles'); toast('Vehicle saved.');
   });
 }
 
@@ -394,7 +488,7 @@ function addDriver(){
   openModal('Add Driver', [{id:'d-n',label:'Name'},{id:'d-p',label:'Phone'},{id:'d-l',label:'License'},{id:'d-e',label:'Expiry',type:'date'},{id:'d-s',label:'Status',type:'select',opts:['Available','On Trip','On Leave'],val:'Available'}], async ()=>{
     const name = document.getElementById('d-n').value.trim(); if(!name) return toast('Enter name.');
     DB.drivers.unshift({name, phone:document.getElementById('d-p').value, lic:document.getElementById('d-l').value, exp:document.getElementById('d-e').value, status:document.getElementById('d-s').value});
-    await saveDB(); closeModal(); go('drivers');
+    await saveDB(); closeModal(); go('drivers'); toast('Driver saved.');
   });
 }
 
@@ -423,7 +517,7 @@ function addClient(){
   openModal('Add Client', [{id:'c-n',label:'Company',full:true},{id:'c-g',label:'GSTIN'},{id:'c-p',label:'Phone'},{id:'c-t',label:'Terms',val:'Net 30'}], async ()=>{
     const company = document.getElementById('c-n').value.trim(); if(!company) return toast('Enter company.');
     DB.clients.unshift({company, gst:document.getElementById('c-g').value, phone:document.getElementById('c-p').value, terms:document.getElementById('c-t').value});
-    await saveDB(); closeModal(); go('clients');
+    await saveDB(); closeModal(); go('clients'); toast('Client saved.');
   });
 }
 
@@ -442,7 +536,7 @@ function openLoadModal(){
     const client = document.getElementById('l-c').value.trim(), route = document.getElementById('l-r').value.trim();
     if(!client||!route) return toast('Client and route required.');
     DB.loads.unshift({date:document.getElementById('l-d').value, client, route, vehicle:document.getElementById('l-v').value.trim(), freight:Number(document.getElementById('l-f').value||0), status:document.getElementById('l-s').value});
-    await saveDB(); closeModal(); go('loads');
+    await saveDB(); closeModal(); go('loads'); toast('Load saved.');
   });
 }
 
@@ -456,7 +550,7 @@ function addWH(){
   openModal('Add Warehouse', [{id:'w-n',label:'Name'},{id:'w-l',label:'Location'},{id:'w-c',label:'Capacity',type:'number',val:'0'},{id:'w-s',label:'Stock',type:'number',val:'0'}], async ()=>{
     const name = document.getElementById('w-n').value.trim(); if(!name) return;
     DB.warehouses.unshift({name, loc:document.getElementById('w-l').value, cap:Number(document.getElementById('w-c').value||0), stock:Number(document.getElementById('w-s').value||0)});
-    await saveDB(); closeModal(); go('warehouse');
+    await saveDB(); closeModal(); go('warehouse'); toast('Warehouse saved.');
   });
 }
 
@@ -469,7 +563,7 @@ function rRented(el){
 function addRented(){
   openModal('Add Rented Vehicle', [{id:'r-a',label:'Agency'},{id:'r-n',label:'Vehicle No'},{id:'r-p',label:'Period',val:'Per Trip'},{id:'r-r',label:'Rent (₹)',type:'number',val:'0'},{id:'r-pa',label:'Paid (₹)',type:'number',val:'0'}], async ()=>{
     DB.rented.unshift({agency:document.getElementById('r-a').value.trim(), no:document.getElementById('r-n').value.trim(), period:document.getElementById('r-p').value, rent:Number(document.getElementById('r-r').value||0), paid:Number(document.getElementById('r-pa').value||0)});
-    await saveDB(); closeModal(); go('rented');
+    await saveDB(); closeModal(); go('rented'); toast('Rented vehicle saved.');
   });
 }
 
@@ -482,7 +576,7 @@ function rFuel(el){
 function addFuel(){
   openModal('Log Fuel', [{id:'f-d',label:'Date',type:'date',val:today()},{id:'f-v',label:'Vehicle No'},{id:'f-l',label:'Liters',type:'number',val:'0'},{id:'f-a',label:'Amount (₹)',type:'number',val:'0'},{id:'f-o',label:'Odometer',type:'number',val:'0'}], async ()=>{
     DB.fuel.unshift({date:document.getElementById('f-d').value, vehicle:document.getElementById('f-v').value.trim(), liters:Number(document.getElementById('f-l').value||0), amount:Number(document.getElementById('f-a').value||0), odo:Number(document.getElementById('f-o').value||0)});
-    await saveDB(); closeModal(); go('fuel');
+    await saveDB(); closeModal(); go('fuel'); toast('Fuel saved.');
   });
 }
 
@@ -495,7 +589,7 @@ function rMaintenance(el){
 function addMaint(){
   openModal('New Maintenance Ticket', [{id:'m-d',label:'Date',type:'date',val:today()},{id:'m-v',label:'Vehicle No'},{id:'m-t',label:'Type',val:'Service'},{id:'m-c',label:'Cost (₹)',type:'number',val:'0'},{id:'m-s',label:'Status',type:'select',opts:['In Progress','Completed'],val:'In Progress'}], async ()=>{
     DB.maintenance.unshift({date:document.getElementById('m-d').value, vehicle:document.getElementById('m-v').value.trim(), type:document.getElementById('m-t').value, cost:Number(document.getElementById('m-c').value||0), status:document.getElementById('m-s').value});
-    await saveDB(); closeModal(); go('maintenance');
+    await saveDB(); closeModal(); go('maintenance'); toast('Ticket saved.');
   });
 }
 
@@ -517,7 +611,7 @@ function addInvoice(){
     const paid = Number(document.getElementById('i-p').value||0);
     const id = (DB.company.prefix || 'GT-') + String(DB.invoices.length + 101);
     DB.invoices.unshift({id, date:document.getElementById('i-d').value, client:document.getElementById('i-c').value.trim(), freight, gst, total, paid, status: paid>=total && total>0 ? 'Paid':'Pending'});
-    await saveDB(); closeModal(); go('invoices');
+    await saveDB(); closeModal(); go('invoices'); toast('Invoice saved.');
   });
 }
 function printInvoice(i){
@@ -584,13 +678,13 @@ function rSettings(el){
       </div>
       <div class="panel">
         <h3 style="margin-bottom:10px;">Google Drive Cross-Device Sync</h3>
-        <p style="color:var(--muted);font-size:12px;margin-bottom:10px;">Last synced: <b>${CFG.lastSyncedAt ? new Date(CFG.lastSyncedAt).toLocaleString() : 'Never'}</b>. Changing Drive settings requires your password.</p>
+        <p class="hint" style="margin-bottom:10px;">Last synced: <b>${CFG.lastSyncedAt ? new Date(CFG.lastSyncedAt).toLocaleString() : 'Never'}</b>. Changing Drive settings requires your password.</p>
         <div class="field"><label>Google OAuth Client ID</label><input id="d-cid" value="${CFG.clientId||''}" placeholder="xxxx.apps.googleusercontent.com"></div>
         <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:8px;"><input type="checkbox" id="d-en" ${CFG.driveEnabled?'checked':''}> Enable Google Drive sync</label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:12px;"><input type="checkbox" id="d-auto" ${CFG.autoSyncOnSave?'checked':''}> Auto-push on save</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn primary" onclick="guardedDriveAction('save')">Verify &amp; Save Config</button>
-          <button class="btn navy" onclick="connectAndPull(false)">Connect &amp; Pull Drive</button>
+          <button class="btn navy" onclick="quickPullDrive()">Pull Latest ↓</button>
           <button class="btn" onclick="pushDriveManual()">Push Now ↑</button>
           <button class="btn" onclick="exportBackup()">Export JSON</button>
         </div>
@@ -624,13 +718,13 @@ function guardedDriveAction(mode){
     if (!ok) return toast('Verification failed.');
     CFG.clientId = cid; CFG.driveEnabled = enabled; CFG.autoSyncOnSave = autoSync;
     saveCFG(); closeModal(); updateHeaderBranding();
-    if (mode === 'connect' && CFG.driveEnabled && CFG.clientId) connectAndPull(false);
+    if (mode === 'connect' && CFG.driveEnabled && CFG.clientId) quickPullDrive();
     else toast('Drive config saved on this device.');
   });
 }
 
 function requestDriveToken(cb){
-  if (!CFG.clientId) return toast('Enter Google OAuth Client ID in Settings & Drive first.');
+  if (!CFG.clientId) return toast('Enter your Google OAuth Client ID first.');
   if (!window.google?.accounts?.oauth2) return toast('Google sign-in script not ready yet.');
   const client = google.accounts.oauth2.initTokenClient({
     client_id: CFG.clientId,
@@ -649,29 +743,23 @@ function requestDriveToken(cb){
 }
 
 function quickPullDrive(){
-  if (!CFG.driveEnabled || !CFG.clientId) return go('settings');
-  connectAndPull(false);
-}
-
-function connectAndPull(fromAuthScreen){
+  if (!CFG.clientId) return go('settings');
   requestDriveToken(async () => {
     try {
       const remote = await pullDriveState();
-      if (remote && Array.isArray(remote.users) && remote.users.length) {
-        const localTime = Date.parse(DB.updatedAt || 0) || 0;
-        const remoteTime = Date.parse(remote.updatedAt || 0) || 0;
-        if (fromAuthScreen || remoteTime >= localTime || DB.vehicles.length === 0) {
-          DB = Object.assign(emptyDB(), remote);
-          saveLocalOnly();
-          toast('Pulled latest data from Google Drive.');
-          if (fromAuthScreen) renderAuth(); else enterApp();
-          return;
-        }
+      if (!remote) return toast('No Drive backup found yet — tap Push ↑ to upload.');
+      DB = Object.assign(emptyDB(), remote);
+      saveLocalOnly();
+      if (sessionUser) {
+        const refreshed = DB.users.find(u=>u.username===sessionUser.username);
+        if (refreshed) sessionUser = refreshed;
+        enterApp();
+      } else {
+        renderAuth();
       }
-      await syncDriveNow(false);
-      if (!fromAuthScreen) enterApp();
+      toast('Pulled latest data from Google Drive.');
     } catch (e) {
-      toast('Drive sync failed: ' + e.message);
+      toast('Pull failed: ' + e.message);
     }
   });
 }
@@ -737,7 +825,7 @@ async function syncDriveNow(silent){
   CFG.lastSyncedAt = DB.updatedAt;
   saveCFG();
   updateHeaderBranding();
-  if (!silent) toast('Synced to Google Drive.');
+  if (!silent) toast('Pushed to Google Drive.');
 }
 
 function exportBackup(){
